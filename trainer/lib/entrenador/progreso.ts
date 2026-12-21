@@ -70,3 +70,9 @@ export const registrarMano = (p: Progreso, r: RegistroMano): Progreso => {
     historial: [...p.historial, r].slice(-HISTORIAL_MAX),
   };
 };
+
+export const borrarProgreso = (): Progreso => {
+  const vacio = progresoVacio();
+  guardarProgreso(vacio);
+  return vacio;
+};

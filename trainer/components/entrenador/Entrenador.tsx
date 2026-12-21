@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import type { Accion, ArchivoRangos, Mano, Spot, TipoSpot } from "@trainer/lib/rangos/tipos";
 import { describirSpot } from "@trainer/lib/rangos/parser";
@@ -14,6 +14,7 @@ import {
   type Evaluacion,
 } from "@trainer/lib/entrenador/repartir";
 import { guardarProgreso, leerProgreso, registrarMano, type Progreso } from "@trainer/lib/entrenador/progreso";
+import { hitoDeRacha, pendientesDeRepaso, type Pendiente } from "@trainer/lib/entrenador/estadisticas";
 import { COLOR_ACCION, ETIQUETA_ACCION, TECLA_ACCION } from "@trainer/lib/entrenador/estilos-accion";
 import { AvisoRangosProvisorios } from "@trainer/components/AvisoRangosProvisorios";
 import { Carta } from "./Carta";
@@ -36,6 +37,17 @@ const repartir = (spots: Spot[]): Reparto => {
   return { spot, mano, cartas: cartasDe(mano) };
 };
 
+/** En modo repaso: una mano de la lista de errores, evitando repetir la actual. */
+const repartirRepaso = (pendientes: Pendiente[], spots: Spot[], actual: Reparto | null): Reparto | null => {
+  const validos = pendientes.filter((p) => spots.some((s) => s.id === p.spotId));
+  if (validos.length === 0) return null;
+  const candidatos =
+    validos.length > 1 ? validos.filter((p) => !(p.spotId === actual?.spot.id && p.mano === actual?.mano)) : validos;
+  const p = candidatos[Math.floor(Math.random() * candidatos.length)];
+  const spot = spots.find((s) => s.id === p.spotId)!;
+  return { spot, mano: p.mano, cartas: cartasDe(p.mano) };
+};
+
 const TEXTO_RESULTADO = {
   correcto: { titulo: "¡Correcto!", clase: "text-primary" },
   mixto: { titulo: "Válida (mano mixta)", clase: "text-sky-400" },
@@ -50,18 +62,37 @@ export function Entrenador({ rangos, nombreNivel }: { rangos: ArchivoRangos; nom
   const [respuesta, setRespuesta] = useState<Respuesta | null>(null);
   const [verRango, setVerRango] = useState(false);
   const [progreso, setProgreso] = useState<Progreso | null>(null);
+  const [repaso, setRepaso] = useState(false);
+  const [listo, setListo] = useState(false);
 
-  useEffect(() => setProgreso(leerProgreso()), []);
-
-  const siguiente = useCallback(() => {
-    setReparto(repartir(disponibles));
-    setRespuesta(null);
-    setVerRango(false);
-  }, [disponibles]);
+  const pendientes = useMemo(
+    () => (progreso ? pendientesDeRepaso(progreso.historial, rangos.nivel) : []),
+    [progreso, rangos.nivel],
+  );
+  // Ref para que "siguiente" lea la lista actual sin re-repartir cada vez que cambia.
+  const pendientesRef = useRef(pendientes);
+  pendientesRef.current = pendientes;
+  const repartoRef = useRef(reparto);
+  repartoRef.current = reparto;
 
   useEffect(() => {
-    siguiente();
-  }, [siguiente]);
+    const p = leerProgreso();
+    setProgreso(p);
+    pendientesRef.current = pendientesDeRepaso(p.historial, rangos.nivel);
+    // Desde Estadísticas se llega con ?repaso=1
+    if (new URLSearchParams(window.location.search).get("repaso") === "1") setRepaso(true);
+    setListo(true);
+  }, [rangos.nivel]);
+
+  const siguiente = useCallback(() => {
+    setReparto(repaso ? repartirRepaso(pendientesRef.current, rangos.spots, repartoRef.current) : repartir(disponibles));
+    setRespuesta(null);
+    setVerRango(false);
+  }, [disponibles, repaso, rangos.spots]);
+
+  useEffect(() => {
+    if (listo) siguiente();
+  }, [siguiente, listo]);
 
   const responder = useCallback(
     (accion: Accion) => {
@@ -119,7 +150,8 @@ export function Entrenador({ rangos, nombreNivel }: { rangos: ArchivoRangos; nom
         <Link href="/" className="truncate text-muted-foreground hover:text-foreground">
           ← {nombreNivel}
         </Link>
-        <dl className="flex shrink-0 gap-3 tabular-nums" aria-label="Tu progreso">
+        <Link href="/estadisticas" aria-label="Ver tus estadísticas" className="shrink-0 rounded-lg px-1 hover:bg-secondary">
+        <dl className="flex gap-3 tabular-nums">
           <div className="text-center">
             <dt className="text-[10px] uppercase text-muted-foreground">Manos</dt>
             <dd className="font-semibold">{progreso?.manosTotales ?? 0}</dd>
@@ -133,10 +165,22 @@ export function Entrenador({ rangos, nombreNivel }: { rangos: ArchivoRangos; nom
             <dd className="font-semibold">{progreso?.rachaActual ?? 0}</dd>
           </div>
         </dl>
+        </Link>
       </div>
 
       {rangos.estado === "provisorio" && <AvisoRangosProvisorios fuente={rangos.fuente} />}
 
+      {repaso ? (
+        <div className="flex items-center justify-between rounded-lg border border-sky-500/40 bg-sky-500/10 px-3 py-2 text-sm">
+          <span>
+            <strong className="text-sky-300">Repaso de errores</strong>
+            <span className="text-muted-foreground"> · quedan {pendientes.length}</span>
+          </span>
+          <button type="button" onClick={() => setRepaso(false)} className="text-sky-300 underline-offset-2 hover:underline">
+            Salir
+          </button>
+        </div>
+      ) : (
       <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1" role="group" aria-label="Filtrar situaciones">
         <button
           type="button"
@@ -160,9 +204,32 @@ export function Entrenador({ rangos, nombreNivel }: { rangos: ArchivoRangos; nom
             </button>
           );
         })}
+        {pendientes.length > 0 && (
+          <button
+            type="button"
+            onClick={() => setRepaso(true)}
+            className="shrink-0 rounded-full border border-sky-500/50 px-3 py-1.5 text-sm text-sky-300"
+          >
+            Repasar errores ({pendientes.length})
+          </button>
+        )}
       </div>
+      )}
 
-      {!reparto ? (
+      {!reparto && repaso && listo ? (
+        <div className="space-y-3 rounded-xl border border-border bg-card p-6 text-center">
+          <p className="text-3xl">🎯</p>
+          <h2 className="text-lg">¡No te quedan errores para repasar!</h2>
+          <p className="text-sm text-muted-foreground">Cada mano que falles va a aparecer acá hasta que la aciertes.</p>
+          <button
+            type="button"
+            onClick={() => setRepaso(false)}
+            className="min-h-12 w-full rounded-xl bg-primary font-bold text-primary-foreground"
+          >
+            Seguir practicando
+          </button>
+        </div>
+      ) : !reparto ? (
         <div className="aspect-[16/11] animate-pulse rounded-xl bg-secondary" aria-label="Repartiendo…" />
       ) : (
         <>
@@ -201,6 +268,11 @@ export function Entrenador({ rangos, nombreNivel }: { rangos: ArchivoRangos; nom
                 </h2>
                 <span className="text-sm text-muted-foreground">Elegiste {ETIQUETA_ACCION[respuesta.accion]}</span>
               </div>
+              {respuesta.evaluacion.resultado !== "error" && progreso && hitoDeRacha(progreso.rachaActual) && (
+                <p className="rounded-lg bg-primary/15 px-3 py-2 text-center text-sm font-semibold text-primary">
+                  🔥 {hitoDeRacha(progreso.rachaActual)}
+                </p>
+              )}
 
               <div>
                 <div className="flex h-3 overflow-hidden rounded-full" aria-hidden>

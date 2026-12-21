@@ -37,6 +37,13 @@ export default function InicioPage() {
           ))}
         </ul>
       </nav>
+
+      <Link
+        href="/estadisticas"
+        className="block text-center text-sm text-primary underline-offset-2 hover:underline"
+      >
+        Ver mis estadísticas y repasar errores
+      </Link>
     </div>
   );
 }
