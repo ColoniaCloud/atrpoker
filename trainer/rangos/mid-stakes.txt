@@ -1,0 +1,88 @@
+# ─────────────────────────────────────────────────────────────────────
+#  RANGOS PREFLOP · MID-STAKES (NL25 – NL200) · 6-max cash · 100bb
+#
+#  ⚠ DATOS DE EJEMPLO. NO SON RANGOS REALES NI GTO.
+#  Sirven solo para probar el trainer hasta que Dogthor (o el coach que
+#  ATR designe) cargue los rangos definitivos. Mientras "estado" diga
+#  "provisorio", el trainer muestra el aviso "Rangos provisorios – no calibrados".
+#
+#  Cómo editar este archivo: ver COMO-CARGAR-RANGOS.md en esta carpeta.
+# ─────────────────────────────────────────────────────────────────────
+
+titulo: Mid-Stakes NL25-NL200
+estado: provisorio
+fuente: Datos de ejemplo del equipo técnico (pendiente de reemplazo por rangos del coach)
+formato: 6-max cash · 100bb
+
+# ═══════════ RFI ═══════════
+
+[RFI UTG]
+Raise: 55+, A9s+, A5s, A4s, KTs+, QTs+, JTs, T9s, AJo+, KQo
+Raise: 44:50, A8s:50, 98s:50
+
+[RFI HJ]
+Raise: 44+, A3s+, K9s+, Q9s+, J9s+, T9s, 98s, ATo+, KJo+, QJo
+Raise: 33:50, A2s:50, 87s:50, KTo:50
+
+[RFI CO]
+Raise: 22+, A2s+, K6s+, Q8s+, J8s+, T8s+, 97s+, 87s, 76s, 65s, A8o+, KTo+, QTo+, JTo
+
+[RFI BTN]
+Raise: 22+, A2s+, K2s+, Q4s+, J6s+, T6s+, 96s+, 85s+, 75s+, 64s+, 54s, A2o+, K8o+, Q9o+, J9o+, T8o+, 98o
+
+[RFI SB]
+Raise: 22+, A2s+, K5s+, Q7s+, J7s+, T7s+, 97s+, 87s, 76s, 65s, A5o+, K9o+, QTo+, JTo
+Limp: K4s-K2s, Q6s-Q4s, J6s, T6s, 96s, 86s, 75s, 54s, A4o-A2o, K8o-K5o, Q9o, J9o, T9o
+
+# ═══════════ VS OPEN ═══════════
+
+[vs open HJ vs UTG]
+3bet: QQ+, AKs, AQs, AKo, A5s:50, KQs:50
+Call: JJ-77, AJs, ATs, KQs:50, KJs, QJs
+
+[vs open CO vs HJ]
+3bet: QQ+, AQs+, AKo, A5s, A4s, KQs:50
+Call: JJ-66, AJs, ATs, KJs, KQs:50, QJs, JTs, AQo:50
+
+[vs open BTN vs CO]
+3bet: JJ+, AQs+, AKo, A5s-A3s, K9s, QTs:50, AQo:50
+Call: TT-22, AJs-A6s, KTs+, QJs, QTs:50, J9s+, T9s, 98s, 87s, AJo-ATo, AQo:50, KQo
+
+[vs open SB vs BTN]
+3bet: 88+, ATs+, KTs+, QTs+, JTs, AJo+, KQo, A5s-A2s, K9s, 76s, 65s
+
+[vs open BB vs BTN]
+3bet: QQ+, AQs+, AKo, A5s, A4s, K9s:50, Q9s:50, J9s:50, 65s:50
+Call: JJ-22, AJs-A6s, A3s, A2s, KQs-KTs, K9s:50, K8s-K2s, QJs, QTs, Q9s:50, Q8s-Q5s, JTs, J9s:50, J8s, J7s, T7s+, 96s+, 86s+, 75s+, 65s:50, 64s, 54s, AQo-A2o, K8o+, Q9o+, J9o+, T8o+, 98o
+
+[vs open BB vs SB]
+3bet: TT+, A9s+, KTs+, QJs, A5s-A3s, AJo+, KQo, 76s:50, 65s:50
+Call: 99-22, A8s-A6s, A2s, K9s-K2s, QTs-Q5s, J7s+, T7s+, 97s+, 86s+, 76s:50, 75s, 65s:50, 64s, 54s, ATo-A2o, KJo-K8o, Q9o+, J9o+, T9o
+
+# ═══════════ VS 3-BET ═══════════
+
+[vs 3bet CO vs BTN]
+4bet: KK+, AKs, A5s:50, AKo:50
+Call: QQ-77, AQs-ATs, KJs+, QJs, JTs, AKo:50, AQo
+
+[vs 3bet BTN vs SB]
+4bet: QQ+, AKs, AKo, A5s:50, A4s:50
+Call: JJ-55, AQs-A6s, KTs+, QTs+, JTs, T9s, 98s, AQo, AJo, KQo
+
+[vs 3bet BTN vs BB]
+4bet: QQ+, AKs, AKo, A5s:50
+Call: JJ-55, AQs-A7s, KTs+, QTs+, JTs, T9s, 98s, AQo, AJo, KQo
+
+[vs 3bet SB vs BB]
+4bet: QQ+, AKs, AKo, A5s, A4s:50
+Call: JJ-44, AQs-A6s, K9s+, Q9s+, J9s+, T9s, 98s, 87s, AQo-ATo, KQo
+
+# ═══════════ SQUEEZE ═══════════
+
+[squeeze BTN vs HJ + CO]
+Squeeze: QQ+, AQs+, AKo, A5s, KQs:50
+Call: JJ-55, AJs-ATs, KQs:50, KJs, QJs, JTs, T9s
+
+[squeeze BB vs CO + BTN]
+Squeeze: JJ+, AQs+, AKo, A5s, A4s, KJs:50, AQo:50
+Call: TT-22, AJs-A6s, A3s, A2s, KQs, KTs, K9s, KJs:50, Q9s+, J9s+, T8s+, 97s+, 87s, 76s, 65s, AJo-ATo, AQo:50, KQo

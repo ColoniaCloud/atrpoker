@@ -1,0 +1,39 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  /* Mismos tokens que el sitio principal de ATR */
+  :root {
+    --background: 199 85% 5%;
+    --foreground: 0 0% 98%;
+    --card: 199 70% 4%;
+    --card-foreground: 0 0% 98%;
+    --primary: 142 70% 40%;
+    --primary-foreground: 0 0% 5%;
+    --secondary: 199 45% 12%;
+    --secondary-foreground: 0 0% 98%;
+    --muted: 199 45% 12%;
+    --muted-foreground: 0 0% 63.9%;
+    --destructive: 0 62.8% 30.6%;
+    --destructive-foreground: 0 0% 98%;
+    --warning: 38 92% 50%;
+    --border: 199 40% 14%;
+    --ring: 142 70% 40%;
+    --radius: 0.5rem;
+    color-scheme: dark;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background font-sans text-foreground antialiased;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  h1, h2, h3 {
+    @apply font-display font-bold;
+  }
+}

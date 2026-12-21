@@ -1,0 +1,30 @@
+{
+  "name": "atr-trainer-preflop-cash",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Trainer preflop de cash de ATR Poker (entrenamientodecash.atrpoker.com)",
+  "scripts": {
+    "dev": "next dev -p 3100",
+    "build": "npm run verificar-rangos && next build",
+    "start": "next start",
+    "lint": "next lint",
+    "typecheck": "tsc --noEmit",
+    "verificar-rangos": "tsx scripts/verificar-rangos.ts"
+  },
+  "dependencies": {
+    "next": "^15.5.24",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "server-only": "^0.0.1"
+  },
+  "devDependencies": {
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "autoprefixer": "^10.0.1",
+    "postcss": "^8.5.23",
+    "tailwindcss": "^3.4.1",
+    "tsx": "^4.19.2",
+    "typescript": "^5"
+  }
+}

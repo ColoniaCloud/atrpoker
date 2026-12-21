@@ -1,0 +1,90 @@
+# ─────────────────────────────────────────────────────────────────────
+#  RANGOS PREFLOP · MICROLÍMITES (NL2 – NL10) · 6-max cash · 100bb
+#
+#  ⚠ DATOS DE EJEMPLO. NO SON RANGOS REALES NI GTO.
+#  Sirven solo para probar el trainer hasta que Dogthor (o el coach que
+#  ATR designe) cargue los rangos definitivos. Mientras "estado" diga
+#  "provisorio", el trainer muestra el aviso "Rangos provisorios – no calibrados".
+#
+#  Cómo editar este archivo: ver COMO-CARGAR-RANGOS.md en esta carpeta.
+# ─────────────────────────────────────────────────────────────────────
+
+titulo: Microlímites NL2-NL10
+estado: provisorio
+fuente: Datos de ejemplo del equipo técnico (pendiente de reemplazo por rangos del coach)
+formato: 6-max cash · 100bb
+
+# ═══════════ RFI: nadie entró antes, ¿abrís o foldeás? ═══════════
+
+[RFI UTG]
+Raise: 66+, ATs+, KTs+, QTs+, JTs, AJo+, KQo
+
+[RFI HJ]
+Raise: 55+, A8s+, A5s, KTs+, QTs+, JTs, T9s, ATo+, KJo+
+
+[RFI CO]
+Raise: 33+, A2s+, K8s+, Q9s+, J9s+, T9s, 98s, 87s, A9o+, KTo+, QTo+, JTo
+
+[RFI BTN]
+Raise: 22+, A2s+, K5s+, Q7s+, J7s+, T7s+, 97s+, 86s+, 76s, 65s, 54s, A5o+, K9o+, Q9o+, J9o+, T9o
+
+[RFI SB]
+Raise: 22+, A2s+, K6s+, Q8s+, J8s+, T8s+, 98s, 87s, 76s, A7o+, KTo+, QTo+, JTo
+Raise: A6o:50, A5o:50, K9o:50
+
+# ═══════════ VS OPEN: alguien abrió, ¿3-bet, call o fold? ═══════════
+# Encabezado: [vs open <tu posición> vs <quien abrió>]
+
+[vs open HJ vs UTG]
+3bet: QQ+, AKs, AKo
+Call: JJ-77, AQs-AJs, KQs
+
+[vs open CO vs HJ]
+3bet: QQ+, AKs, AKo, A5s:50
+Call: JJ-66, AQs-ATs, KJs+, QJs, JTs, AQo
+
+[vs open BTN vs CO]
+3bet: JJ+, AQs+, AKo, A5s, A4s
+Call: TT-22, AJs-A9s, KTs+, QTs+, JTs, T9s, 98s, AJo-ATo, KQo
+
+[vs open SB vs BTN]
+3bet: TT+, AJs+, KQs, AQo+, A5s, A4s
+Call: 99-77, ATs, KJs, QJs
+
+[vs open BB vs BTN]
+3bet: QQ+, AQs+, AKo
+Call: JJ-22, AJs-A2s, K7s+, Q8s+, J8s+, T8s+, 97s+, 87s, 76s, 65s, A8o-A2o, AQo-A9o, K9o+, QTo+, JTo
+
+[vs open BB vs SB]
+3bet: TT+, AJs+, KQs, AJo+
+Call: 99-22, ATs-A2s, KJs-K6s, Q8s+, J8s+, T8s+, 98s, 87s, 76s, ATo-A7o, KTo+, QTo+, JTo
+
+# ═══════════ VS 3-BET: abriste y te 3-betearon ═══════════
+# Encabezado: [vs 3bet <desde dónde abriste> vs <quien te 3-beteó>]
+
+[vs 3bet CO vs BTN]
+4bet: KK+, AKs
+Call: QQ-88, AQs, AJs, KQs, AKo
+
+[vs 3bet BTN vs SB]
+4bet: QQ+, AKs, AKo
+Call: JJ-77, AQs-ATs, KJs+, QJs, JTs, AQo
+
+[vs 3bet BTN vs BB]
+4bet: QQ+, AKs, AKo
+Call: JJ-77, AQs-ATs, KJs+, QJs, JTs, AQo
+
+[vs 3bet SB vs BB]
+4bet: QQ+, AKs, AKo
+Call: JJ-66, AQs-A9s, KTs+, QJs, JTs, AQo, AJo
+
+# ═══════════ SQUEEZE: alguien abrió y otro pagó ═══════════
+# Encabezado: [squeeze <tu posición> vs <quien abrió> + <quien pagó>]
+
+[squeeze BTN vs HJ + CO]
+Squeeze: QQ+, AKs, AKo
+Call: JJ-77, AQs-ATs, KQs, QJs, JTs
+
+[squeeze BB vs CO + BTN]
+Squeeze: QQ+, AKs, AKo, A5s
+Call: JJ-22, AQs-A6s, A4s-A2s, KTs+, QTs+, JTs, T9s, 98s, 87s, AQo-ATo, KQo
