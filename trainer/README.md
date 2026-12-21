@@ -49,6 +49,19 @@ avisa en pantalla. Para cargar los definitivos ver
   (`/wp-json/atrpoker/v1/trainer-progreso`). Si el snippet no está instalado, el
   trainer funciona igual y guarda solo en el dispositivo.
 
+## CTAs de salas y medición
+
+- Las salas salen del WordPress (`/wp-json/wp/v2/sala`, revalidación 1 h): solo
+  las que tienen link de afiliado y rakeback cargados.
+- Aparecen en el inicio, en estadísticas y en el feedback cada 15 manos.
+- Todos los CTAs van a `atrpoker.com/salas/<slug>` con
+  `utm_source=entrenamientodecash&utm_medium=trainer&utm_campaign=<inicio|sesion|estadisticas>&utm_content=<sala>[-<nivel>]`
+  y `rel="noopener noreferrer sponsored"`.
+- GA4 (`NEXT_PUBLIC_GA_MEASUREMENT_ID`) con Consent Mode v2 (denied por defecto) y
+  aviso de cookies propio. Eventos: `trainer_empezar`, `trainer_hito_manos`,
+  `trainer_limite_sin_cuenta`, `trainer_repaso`, `sign_up`, `login`,
+  `trainer_cta_sala` (todos con `herramienta=trainer_preflop`).
+
 ## Variables de entorno
 
 Ver `.env.example`. Obligatorias en producción: `WORDPRESS_URL`, `AUTH_SECRET`.

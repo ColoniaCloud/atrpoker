@@ -5,6 +5,7 @@ import Link from "next/link";
 import { signIn } from "next-auth/react";
 import { callbackSeguro } from "@trainer/lib/callback";
 import { claseBoton, claseInput } from "./estilos";
+import { registrarEvento } from "@trainer/lib/analitica";
 
 export function FormRegistro() {
   const [error, setError] = useState<string | null>(null);
@@ -36,6 +37,7 @@ export function FormRegistro() {
       setEnviando(false);
       return;
     }
+    registrarEvento({ nombre: "sign_up", method: "cuenta_atr" });
     const r = await signIn("credentials", { username, password, redirect: false });
     const destino = callbackSeguro(new URLSearchParams(window.location.search).get("callbackUrl"));
     window.location.assign(r?.error ? `/ingresar?callbackUrl=${encodeURIComponent(destino)}` : destino);

@@ -3,6 +3,8 @@ import { Inter, Unbounded } from "next/font/google";
 import { PieResponsable } from "@trainer/components/PieResponsable";
 import { Proveedores } from "@trainer/components/Proveedores";
 import { BarraSuperior } from "@trainer/components/cuenta/BarraSuperior";
+import { GoogleAnalytics } from "@trainer/components/analitica/GoogleAnalytics";
+import { AvisoCookies } from "@trainer/components/analitica/AvisoCookies";
 import "./globals.css";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
@@ -40,6 +42,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <main className="mx-auto w-full max-w-md flex-1 px-4 py-5">{children}</main>
         </Proveedores>
         <PieResponsable />
+        <AvisoCookies />
+        <GoogleAnalytics />
       </body>
     </html>
   );

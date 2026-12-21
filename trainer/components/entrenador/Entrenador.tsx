@@ -16,6 +16,13 @@ import {
 import { MANOS_SIN_CUENTA } from "@trainer/lib/entrenador/progreso";
 import { useProgreso } from "@trainer/components/ProgresoProvider";
 import { PedirCuenta } from "@trainer/components/cuenta/PedirCuenta";
+import { TarjetaSala } from "@trainer/components/salas/TarjetaSala";
+import type { SalaCTA } from "@trainer/lib/salas";
+import { registrarEvento } from "@trainer/lib/analitica";
+
+/** Cada cuántas manos aparece una sala con rakeback ATR en el feedback. */
+const CADA_MANOS_CTA = 15;
+const HITOS_MANOS = [10, 50, 100, 250, 500, 1000];
 import { hitoDeRacha, pendientesDeRepaso, type Pendiente } from "@trainer/lib/entrenador/estadisticas";
 import { COLOR_ACCION, ETIQUETA_ACCION, TECLA_ACCION } from "@trainer/lib/entrenador/estilos-accion";
 import { AvisoRangosProvisorios } from "@trainer/components/AvisoRangosProvisorios";
@@ -56,7 +63,9 @@ const TEXTO_RESULTADO = {
   error: { titulo: "Error", clase: "text-rose-400" },
 } as const;
 
-export function Entrenador({ rangos, nombreNivel }: { rangos: ArchivoRangos; nombreNivel: string }) {
+type Props = { rangos: ArchivoRangos; nombreNivel: string; salas: SalaCTA[] };
+
+export function Entrenador({ rangos, nombreNivel, salas }: Props) {
   const [tipos, setTipos] = useState<TipoSpot[]>([]);
   const disponibles = useMemo(() => filtrarSpots(rangos.spots, tipos), [rangos.spots, tipos]);
   // El reparto usa azar: se hace recién en el cliente para evitar diferencias de hidratación.
@@ -95,9 +104,14 @@ export function Entrenador({ rangos, nombreNivel }: { rangos: ArchivoRangos; nom
     if (listo) siguiente();
   }, [siguiente, listo]);
 
+  const empezo = useRef(false);
   const responder = useCallback(
     (accion: Accion) => {
       if (!reparto || respuesta) return;
+      if (!empezo.current) {
+        empezo.current = true;
+        registrarEvento({ nombre: "trainer_empezar", nivel: rangos.nivel });
+      }
       const evaluacion = evaluar(reparto.spot, reparto.mano, accion);
       setRespuesta({ accion, evaluacion });
       registrar({
@@ -121,6 +135,25 @@ export function Entrenador({ rangos, nombreNivel }: { rangos: ArchivoRangos; nom
   const bloqueado = sesionLista && !conCuenta && manosJugadas >= MANOS_SIN_CUENTA;
   const restantes = MANOS_SIN_CUENTA - manosJugadas;
   const urlVolver = `/entrenar/${rangos.nivel}`;
+
+  // Analítica: hitos de manos, límite sin cuenta y repaso.
+  useEffect(() => {
+    if (respuesta && HITOS_MANOS.includes(manosJugadas)) {
+      registrarEvento({ nombre: "trainer_hito_manos", nivel: rangos.nivel, manos: manosJugadas });
+    }
+  }, [respuesta, manosJugadas, rangos.nivel]);
+  useEffect(() => {
+    if (bloqueado) registrarEvento({ nombre: "trainer_limite_sin_cuenta", nivel: rangos.nivel });
+  }, [bloqueado, rangos.nivel]);
+  useEffect(() => {
+    if (repaso) registrarEvento({ nombre: "trainer_repaso", nivel: rangos.nivel });
+  }, [repaso, rangos.nivel]);
+
+  // CTA contextual: cada CADA_MANOS_CTA manos, una sala distinta (rotando).
+  const salaCta =
+    respuesta && !bloqueado && salas.length > 0 && manosJugadas > 0 && manosJugadas % CADA_MANOS_CTA === 0
+      ? salas[(manosJugadas / CADA_MANOS_CTA - 1) % salas.length]
+      : null;
 
   // Atajos de teclado para escritorio: F/C/R/3/4/S/L para responder, Espacio/Enter para seguir.
   useEffect(() => {
@@ -311,6 +344,16 @@ export function Entrenador({ rangos, nombreNivel }: { rangos: ArchivoRangos; nom
               </button>
               {verRango && <GrillaRango spot={reparto.spot} resaltar={reparto.mano} />}
 
+              {salaCta && (
+                <div className="space-y-2 rounded-lg border border-primary/30 bg-primary/5 p-3">
+                  <p className="text-sm">
+                    <strong>Llevás {manosJugadas} manos</strong>
+                    {precision !== null && <> con {precision}% de aciertos</>}. Llevalo a la mesa: jugá cash con rakeback
+                    exclusivo de ATR.
+                  </p>
+                  <TarjetaSala sala={salaCta} ubicacion="sesion" nivel={rangos.nivel} compacta />
+                </div>
+              )}
               {bloqueado ? (
                 <PedirCuenta manos={manosJugadas} volverA={urlVolver} />
               ) : (

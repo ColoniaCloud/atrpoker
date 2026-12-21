@@ -2,7 +2,7 @@
 // Solo servidor: el JWT de WordPress nunca llega al navegador.
 import "server-only";
 
-const WP_URL = (process.env.WORDPRESS_URL ?? "https://atrpoker.com").replace(/\/$/, "");
+const WP_URL = (process.env.WORDPRESS_URL ?? "https://atr.academy").replace(/\/$/, "");
 
 type JWTResponse = { token: string; user_email: string; user_nicename: string; user_display_name: string };
 type WPUser = { id: number; name: string; roles?: string[]; avatar_urls?: Record<string, string> };

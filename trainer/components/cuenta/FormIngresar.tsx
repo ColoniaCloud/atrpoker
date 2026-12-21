@@ -5,6 +5,7 @@ import Link from "next/link";
 import { signIn } from "next-auth/react";
 import { callbackSeguro } from "@trainer/lib/callback";
 import { claseBoton, claseInput } from "./estilos";
+import { registrarEvento } from "@trainer/lib/analitica";
 
 const URL_RECUPERAR = "https://atrpoker.com/recuperar-contrasena";
 
@@ -28,6 +29,7 @@ export function FormIngresar() {
       setEnviando(false);
       return;
     }
+    registrarEvento({ nombre: "login", method: "cuenta_atr" });
     window.location.assign(destino);
   };
 

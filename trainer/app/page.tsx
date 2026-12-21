@@ -1,8 +1,13 @@
 import Link from "next/link";
 import { cargarRangos } from "@trainer/lib/rangos/cargar";
 import { IDS_NIVELES, NIVELES } from "@trainer/lib/niveles";
+import { obtenerSalasCTA } from "@trainer/lib/salas";
+import { CtaSalas } from "@trainer/components/salas/CtaSalas";
 
-export default function InicioPage() {
+export const revalidate = 3600;
+
+export default async function InicioPage() {
+  const salas = await obtenerSalasCTA();
   const niveles = IDS_NIVELES.map((id) => ({ id, ...NIVELES[id], rangos: cargarRangos(id) }));
 
   return (
@@ -44,6 +49,13 @@ export default function InicioPage() {
       >
         Ver mis estadísticas y repasar errores
       </Link>
+
+      <CtaSalas
+        salas={salas}
+        ubicacion="inicio"
+        titulo="Llevá lo que entrenás a las mesas"
+        texto="Jugá cash en salas con rakeback exclusivo de ATR."
+      />
     </div>
   );
 }

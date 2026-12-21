@@ -14,6 +14,8 @@ import {
   type Conteo,
 } from "@trainer/lib/entrenador/estadisticas";
 import { ETIQUETA_ACCION } from "@trainer/lib/entrenador/estilos-accion";
+import type { SalaCTA } from "@trainer/lib/salas";
+import { CtaSalas } from "@trainer/components/salas/CtaSalas";
 
 type Nivel = { id: string; nombre: string; rangos: ArchivoRangos };
 
@@ -53,7 +55,7 @@ function Tarjeta({ titulo, valor }: { titulo: string; valor: string }) {
   );
 }
 
-export function Estadisticas({ niveles }: { niveles: Nivel[] }) {
+export function Estadisticas({ niveles, salas }: { niveles: Nivel[]; salas: SalaCTA[] }) {
   const { progreso, borrar, conCuenta } = useProgreso();
   const [nivel, setNivel] = useState<string>(niveles[0].id);
 
@@ -191,6 +193,13 @@ export function Estadisticas({ niveles }: { niveles: Nivel[] }) {
           >
             Seguir practicando
           </Link>
+
+          <CtaSalas
+            salas={salas}
+            ubicacion="estadisticas"
+            titulo={p !== null && p >= 80 ? "Tu preflop está sólido: llevalo a la mesa" : "Cuando estés listo, a la mesa"}
+            texto="Jugá cash en salas con rakeback exclusivo de ATR."
+          />
         </>
       )}
 
