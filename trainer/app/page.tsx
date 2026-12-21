@@ -1,9 +1,7 @@
+import Link from "next/link";
 import { cargarRangos } from "@trainer/lib/rangos/cargar";
 import { IDS_NIVELES, NIVELES } from "@trainer/lib/niveles";
-import { AvisoRangosProvisorios } from "@trainer/components/AvisoRangosProvisorios";
 
-// Pantalla provisoria del paso 1: confirma que los rangos se cargan bien.
-// El trainer jugable llega en el paso 2.
 export default function InicioPage() {
   const niveles = IDS_NIVELES.map((id) => ({ id, ...NIVELES[id], rangos: cargarRangos(id) }));
 
@@ -12,21 +10,33 @@ export default function InicioPage() {
       <header className="space-y-2 text-center">
         <p className="text-xs font-bold uppercase tracking-widest text-primary">ATR Poker · Cash 6-max · 100bb</p>
         <h1 className="text-2xl">Trainer Preflop de Cash</h1>
-        <p className="text-sm text-muted-foreground">En construcción. Elegí tu nivel para empezar a practicar.</p>
+        <p className="text-sm text-muted-foreground">
+          Te damos una mano y una posición; vos decidís. Corrección al instante, gratis y desde el celular.
+        </p>
       </header>
 
-      <ul className="space-y-3">
-        {niveles.map((n) => (
-          <li key={n.id} className="space-y-3 rounded-lg border border-border bg-card p-4">
-            <div className="flex items-baseline justify-between">
-              <h2 className="text-lg">{n.nombre}</h2>
-              <span className="text-sm text-muted-foreground">{n.stakes}</span>
-            </div>
-            <p className="text-sm text-muted-foreground">{n.rangos.spots.length} situaciones cargadas</p>
-            {n.rangos.estado === "provisorio" && <AvisoRangosProvisorios fuente={n.rangos.fuente} />}
-          </li>
-        ))}
-      </ul>
+      <nav aria-label="Elegí tu nivel">
+        <h2 className="mb-3 text-center text-sm font-semibold text-muted-foreground">¿En qué nivel jugás?</h2>
+        <ul className="space-y-3">
+          {niveles.map((n) => (
+            <li key={n.id}>
+              <Link
+                href={`/entrenar/${n.id}`}
+                className="flex items-center justify-between rounded-xl border border-border bg-card p-4 transition-colors hover:border-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring"
+              >
+                <span>
+                  <span className="block font-display text-lg font-bold">{n.nombre}</span>
+                  <span className="text-sm text-muted-foreground">
+                    {n.stakes} · {n.rangos.spots.length} situaciones
+                    {n.rangos.estado === "provisorio" && " · rangos provisorios"}
+                  </span>
+                </span>
+                <span aria-hidden className="text-2xl text-primary">→</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </nav>
     </div>
   );
 }
