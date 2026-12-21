@@ -65,3 +65,10 @@ avisa en pantalla. Para cargar los definitivos ver
 ## Variables de entorno
 
 Ver `.env.example`. Obligatorias en producción: `WORDPRESS_URL`, `AUTH_SECRET`.
+
+## Publicación en Hostinger
+
+Es una segunda app Node.js del mismo repo, con **Root directory `trainer`**, framework
+Next.js, Node 22, build script `build` y output `.next`. Hostinger compila en modo
+`standalone` y conserva `next.config.ts`; no hace falta definir `output`.
+Las variables `NEXT_PUBLIC_*` se fijan al compilar: si cambian, hay que volver a publicar.

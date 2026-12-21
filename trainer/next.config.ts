@@ -9,6 +9,11 @@ const indexable = process.env.TRAINER_INDEXABLE === "true";
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // El repo tiene dos apps (la raíz y esta). Sin esto Next toma la raíz como
+  // proyecto y el servidor "standalone" que usa Hostinger queda en otra carpeta.
+  outputFileTracingRoot: process.cwd(),
+  // Los rangos se leen de disco también en runtime (revalidación cada 1 h).
+  outputFileTracingIncludes: { "/*": ["./rangos/*.txt"] },
   async headers() {
     if (indexable) return [];
     return [

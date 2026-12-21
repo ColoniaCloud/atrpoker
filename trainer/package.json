@@ -12,20 +12,21 @@
     "verificar-rangos": "tsx scripts/verificar-rangos.ts"
   },
   "dependencies": {
-    "next": "^15.5.24",
-    "next-auth": "^5.0.0-beta.32",
-    "react": "^19.0.0",
-    "react-dom": "^19.0.0",
-    "server-only": "^0.0.1"
-  },
-  "devDependencies": {
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "autoprefixer": "^10.0.1",
+    "next": "^15.5.24",
+    "next-auth": "^5.0.0-beta.32",
     "postcss": "^8.5.23",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "server-only": "^0.0.1",
     "tailwindcss": "^3.4.1",
     "tsx": "^4.19.2",
     "typescript": "^5"
+  },
+  "engines": {
+    "node": ">=20"
   }
 }
