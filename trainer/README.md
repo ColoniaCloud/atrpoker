@@ -72,3 +72,7 @@ Es una segunda app Node.js del mismo repo, con **Root directory `trainer`**, fra
 Next.js, Node 22, build script `build` y output `.next`. Hostinger compila en modo
 `standalone` y conserva `next.config.ts`; no hace falta definir `output`.
 Las variables `NEXT_PUBLIC_*` se fijan al compilar: si cambian, hay que volver a publicar.
+
+El sitio publica solo cada push a la rama `claude/trainer-preflop-cash-1797872451`
+(si se une a `main`, hay que cambiar la rama en Hostinger). El snippet de progreso
+está instalado en atr.academy como plugin `atrpoker-trainer-progreso`.
