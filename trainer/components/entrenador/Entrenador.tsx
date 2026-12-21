@@ -13,7 +13,9 @@ import {
   type Carta as TCarta,
   type Evaluacion,
 } from "@trainer/lib/entrenador/repartir";
-import { guardarProgreso, leerProgreso, registrarMano, type Progreso } from "@trainer/lib/entrenador/progreso";
+import { MANOS_SIN_CUENTA } from "@trainer/lib/entrenador/progreso";
+import { useProgreso } from "@trainer/components/ProgresoProvider";
+import { PedirCuenta } from "@trainer/components/cuenta/PedirCuenta";
 import { hitoDeRacha, pendientesDeRepaso, type Pendiente } from "@trainer/lib/entrenador/estadisticas";
 import { COLOR_ACCION, ETIQUETA_ACCION, TECLA_ACCION } from "@trainer/lib/entrenador/estilos-accion";
 import { AvisoRangosProvisorios } from "@trainer/components/AvisoRangosProvisorios";
@@ -61,7 +63,7 @@ export function Entrenador({ rangos, nombreNivel }: { rangos: ArchivoRangos; nom
   const [reparto, setReparto] = useState<Reparto | null>(null);
   const [respuesta, setRespuesta] = useState<Respuesta | null>(null);
   const [verRango, setVerRango] = useState(false);
-  const [progreso, setProgreso] = useState<Progreso | null>(null);
+  const { progreso, registrar, conCuenta, sesionLista } = useProgreso();
   const [repaso, setRepaso] = useState(false);
   const [listo, setListo] = useState(false);
 
@@ -75,14 +77,13 @@ export function Entrenador({ rangos, nombreNivel }: { rangos: ArchivoRangos; nom
   const repartoRef = useRef(reparto);
   repartoRef.current = reparto;
 
+  // Se reparte recién cuando el progreso está cargado (hace falta para el repaso).
   useEffect(() => {
-    const p = leerProgreso();
-    setProgreso(p);
-    pendientesRef.current = pendientesDeRepaso(p.historial, rangos.nivel);
+    if (!progreso || listo) return;
     // Desde Estadísticas se llega con ?repaso=1
     if (new URLSearchParams(window.location.search).get("repaso") === "1") setRepaso(true);
     setListo(true);
-  }, [rangos.nivel]);
+  }, [progreso, listo]);
 
   const siguiente = useCallback(() => {
     setReparto(repaso ? repartirRepaso(pendientesRef.current, rangos.spots, repartoRef.current) : repartir(disponibles));
@@ -99,30 +100,33 @@ export function Entrenador({ rangos, nombreNivel }: { rangos: ArchivoRangos; nom
       if (!reparto || respuesta) return;
       const evaluacion = evaluar(reparto.spot, reparto.mano, accion);
       setRespuesta({ accion, evaluacion });
-      setProgreso((prev) => {
-        const nuevo = registrarMano(prev ?? leerProgreso(), {
-          nivel: rangos.nivel,
-          spotId: reparto.spot.id,
-          tipo: reparto.spot.tipo,
-          heroe: reparto.spot.heroe,
-          mano: reparto.mano,
-          accion,
-          resultado: evaluacion.resultado,
-          ts: Date.now(),
-        });
-        guardarProgreso(nuevo);
-        return nuevo;
+      registrar({
+        nivel: rangos.nivel,
+        spotId: reparto.spot.id,
+        tipo: reparto.spot.tipo,
+        heroe: reparto.spot.heroe,
+        mano: reparto.mano,
+        accion,
+        resultado: evaluacion.resultado,
+        ts: Date.now(),
       });
     },
-    [reparto, respuesta, rangos.nivel],
+    [reparto, respuesta, rangos.nivel, registrar],
   );
 
   const acciones: Accion[] = reparto ? ["fold", ...reparto.spot.acciones] : [];
+
+  // Límite de manos sin cuenta (no se aplica mientras se resuelve la sesión).
+  const manosJugadas = progreso?.manosTotales ?? 0;
+  const bloqueado = sesionLista && !conCuenta && manosJugadas >= MANOS_SIN_CUENTA;
+  const restantes = MANOS_SIN_CUENTA - manosJugadas;
+  const urlVolver = `/entrenar/${rangos.nivel}`;
 
   // Atajos de teclado para escritorio: F/C/R/3/4/S/L para responder, Espacio/Enter para seguir.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.metaKey || e.ctrlKey || e.altKey) return;
+      if (bloqueado) return;
       if (respuesta && (e.key === " " || e.key === "Enter")) {
         e.preventDefault();
         siguiente();
@@ -133,7 +137,7 @@ export function Entrenador({ rangos, nombreNivel }: { rangos: ArchivoRangos; nom
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [acciones, respuesta, responder, siguiente]);
+  }, [acciones, respuesta, responder, siguiente, bloqueado]);
 
   const toggleTipo = (t: TipoSpot) =>
     setTipos((prev) => {
@@ -216,7 +220,9 @@ export function Entrenador({ rangos, nombreNivel }: { rangos: ArchivoRangos; nom
       </div>
       )}
 
-      {!reparto && repaso && listo ? (
+      {bloqueado && !respuesta ? (
+        <PedirCuenta manos={manosJugadas} volverA={urlVolver} />
+      ) : !reparto && repaso && listo ? (
         <div className="space-y-3 rounded-xl border border-border bg-card p-6 text-center">
           <p className="text-3xl">🎯</p>
           <h2 className="text-lg">¡No te quedan errores para repasar!</h2>
@@ -305,14 +311,29 @@ export function Entrenador({ rangos, nombreNivel }: { rangos: ArchivoRangos; nom
               </button>
               {verRango && <GrillaRango spot={reparto.spot} resaltar={reparto.mano} />}
 
-              <button
-                type="button"
-                onClick={siguiente}
-                autoFocus
-                className="min-h-14 w-full rounded-xl bg-primary text-base font-bold text-primary-foreground active:scale-[0.98]"
-              >
-                Siguiente mano →
-              </button>
+              {bloqueado ? (
+                <PedirCuenta manos={manosJugadas} volverA={urlVolver} />
+              ) : (
+                <>
+                  <button
+                    type="button"
+                    onClick={siguiente}
+                    autoFocus
+                    className="min-h-14 w-full rounded-xl bg-primary text-base font-bold text-primary-foreground active:scale-[0.98]"
+                  >
+                    Siguiente mano →
+                  </button>
+                  {sesionLista && !conCuenta && restantes > 0 && restantes <= 5 && (
+                    <p className="text-center text-xs text-muted-foreground">
+                      Te quedan {restantes} {restantes === 1 ? "mano" : "manos"} sin cuenta.{" "}
+                      <Link href={`/registro?callbackUrl=${encodeURIComponent(urlVolver)}`} className="text-primary">
+                        Creá tu cuenta gratis
+                      </Link>{" "}
+                      para no perder tu progreso.
+                    </p>
+                  )}
+                </>
+              )}
             </section>
           )}
         </>

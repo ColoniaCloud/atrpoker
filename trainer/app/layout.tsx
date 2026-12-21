@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, Unbounded } from "next/font/google";
 import { PieResponsable } from "@trainer/components/PieResponsable";
+import { Proveedores } from "@trainer/components/Proveedores";
+import { BarraSuperior } from "@trainer/components/cuenta/BarraSuperior";
 import "./globals.css";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
@@ -33,7 +35,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="es" className={`${inter.variable} ${unbounded.variable}`}>
       <body className="flex min-h-dvh flex-col">
-        <main className="mx-auto w-full max-w-md flex-1 px-4 py-6">{children}</main>
+        <Proveedores>
+          <BarraSuperior />
+          <main className="mx-auto w-full max-w-md flex-1 px-4 py-5">{children}</main>
+        </Proveedores>
         <PieResponsable />
       </body>
     </html>

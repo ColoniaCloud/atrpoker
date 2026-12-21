@@ -1,11 +1,11 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import Link from "next/link";
 import { POSICIONES, type ArchivoRangos, type TipoSpot } from "@trainer/lib/rangos/tipos";
 import { describirSpot } from "@trainer/lib/rangos/parser";
 import { evaluar } from "@trainer/lib/entrenador/repartir";
-import { borrarProgreso, leerProgreso, type Progreso } from "@trainer/lib/entrenador/progreso";
+import { useProgreso } from "@trainer/components/ProgresoProvider";
 import {
   pendientesDeRepaso,
   precision,
@@ -54,10 +54,8 @@ function Tarjeta({ titulo, valor }: { titulo: string; valor: string }) {
 }
 
 export function Estadisticas({ niveles }: { niveles: Nivel[] }) {
-  const [progreso, setProgreso] = useState<Progreso | null>(null);
+  const { progreso, borrar, conCuenta } = useProgreso();
   const [nivel, setNivel] = useState<string>(niveles[0].id);
-
-  useEffect(() => setProgreso(leerProgreso()), []);
 
   const datosNivel = niveles.find((n) => n.id === nivel)!;
   const spotPorId = useMemo(() => new Map(datosNivel.rangos.spots.map((s) => [s.id, s])), [datosNivel]);
@@ -200,13 +198,14 @@ export function Estadisticas({ niveles }: { niveles: Nivel[] }) {
         <button
           type="button"
           onClick={() => {
-            if (window.confirm("¿Borrar todo tu progreso guardado en este dispositivo? No se puede deshacer.")) {
-              setProgreso(borrarProgreso());
-            }
+            const msj = conCuenta
+              ? "¿Borrar todo tu progreso del trainer (también el guardado en tu cuenta)? No se puede deshacer."
+              : "¿Borrar todo tu progreso guardado en este dispositivo? No se puede deshacer.";
+            if (window.confirm(msj)) borrar();
           }}
           className="w-full text-center text-xs text-muted-foreground underline-offset-2 hover:underline"
         >
-          Borrar mi progreso en este dispositivo
+          {conCuenta ? "Borrar mi progreso del trainer" : "Borrar mi progreso en este dispositivo"}
         </button>
       )}
     </div>

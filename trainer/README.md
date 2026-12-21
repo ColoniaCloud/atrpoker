@@ -38,6 +38,17 @@ Los rangos actuales son **datos de ejemplo** (`estado: provisorio`) y el trainer
 avisa en pantalla. Para cargar los definitivos ver
 [`rangos/COMO-CARGAR-RANGOS.md`](rangos/COMO-CARGAR-RANGOS.md).
 
+## Cuenta ATR y progreso
+
+- Login y registro con la misma cuenta de WordPress que atrpoker.com
+  (NextAuth con credenciales → JWT de WordPress). Sesión propia del subdominio.
+- Sin cuenta se pueden jugar `MANOS_SIN_CUENTA` (20) manos; el progreso queda en
+  `localStorage`. Al iniciar sesión se une con el de la cuenta.
+- Con cuenta, el progreso se guarda en el usuario de WordPress mediante el snippet
+  [`wordpress-snippets/trainer-progreso-endpoint.php`](wordpress-snippets/trainer-progreso-endpoint.php)
+  (`/wp-json/atrpoker/v1/trainer-progreso`). Si el snippet no está instalado, el
+  trainer funciona igual y guarda solo en el dispositivo.
+
 ## Variables de entorno
 
-Ver `.env.example`.
+Ver `.env.example`. Obligatorias en producción: `WORDPRESS_URL`, `AUTH_SECRET`.
