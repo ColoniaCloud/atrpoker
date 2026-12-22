@@ -10,23 +10,57 @@ const ICONO: Record<Herramienta, string> = {
   musica: "M9 18V6l11-2v12M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0ZM20 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z",
   datos: "M5 20v-7M12 20V4M19 20v-11",
 };
+export const TITULO: Record<Herramienta, string> = {
+  sugerencias: "Sugerencias para esta mano",
+  videos: "Clases para esta situación",
+  musica: "Música para jugar",
+  datos: "Mis datos",
+};
 const NOMBRE: Record<Herramienta, string> = { sugerencias: "Sugerencias", videos: "Clases", musica: "Música", datos: "Mis datos" };
 const ORDEN: Herramienta[] = ["sugerencias", "videos", "musica", "datos"];
 
-type Props = {
-  activa: Herramienta;
-  onElegir: (h: Herramienta) => void;
-  onCerrar: () => void;
+type PropsMenu = {
+  activa: Herramienta | null;
+  /** Recibe null cuando se toca la herramienta que ya está abierta. */
+  onElegir: (h: Herramienta | null) => void;
   sonando: boolean;
   conVideos: boolean;
-  children: React.ReactNode;
 };
 
 /**
- * Menú de herramientas a la derecha. En PC queda fijo al lado de la mesa y se
- * puede seguir jugando; en el celular se desliza por encima.
+ * Menú siempre visible: barra inferior en el celular y columna derecha en PC.
+ * Cada botón abre su herramienta y, si ya está abierta, la cierra.
  */
-export function Herramientas({ activa, onElegir, onCerrar, sonando, conVideos, children }: Props) {
+export function MenuHerramientas({ activa, onElegir, sonando, conVideos }: PropsMenu) {
+  return (
+    <nav data-herramientas aria-label="Herramientas" className="menu-herramientas">
+      {ORDEN.filter((h) => h !== "videos" || conVideos).map((h) => (
+        <button
+          key={h}
+          type="button"
+          onClick={() => onElegir(activa === h ? null : h)}
+          aria-expanded={activa === h}
+          aria-controls="panel-herramienta"
+          className={`menu-boton ${h === "videos" ? "solo-angosto" : ""}`}
+        >
+          <span className="relative">
+            <svg aria-hidden viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d={ICONO[h]} />
+            </svg>
+            {h === "musica" && sonando && <span aria-hidden className="absolute -right-1.5 -top-0.5 h-2.5 w-2.5 rounded-full border-2 border-[#0a171e] bg-[#2fd673]" />}
+          </span>
+          {NOMBRE[h]}
+          {h === "musica" && sonando && <span className="sr-only"> (sonando)</span>}
+        </button>
+      ))}
+    </nav>
+  );
+}
+
+type PropsPanel = { activa: Herramienta; onCerrar: () => void; children: React.ReactNode };
+
+/** Contenido de la herramienta elegida. En PC queda al lado de la mesa; en el celular se desliza por encima. */
+export function PanelHerramienta({ activa, onCerrar, children }: PropsPanel) {
   const cuerpo = useRef<HTMLDivElement>(null);
   const cerrarRef = useRef(onCerrar);
   cerrarRef.current = onCerrar;
@@ -45,36 +79,15 @@ export function Herramientas({ activa, onElegir, onCerrar, sonando, conVideos, c
   return (
     <>
       <div aria-hidden className="herramientas-fondo" onClick={onCerrar} />
-      <aside data-herramientas aria-label="Herramientas" className="herramientas">
-        <div className="flex shrink-0 items-stretch border-b border-white/10">
-          <div role="tablist" aria-label="Herramientas" className="flex flex-1">
-            {ORDEN.map((h) => (
-              <button
-                key={h}
-                type="button"
-                role="tab"
-                id={`tab-${h}`}
-                aria-selected={activa === h}
-                aria-controls="panel-herramienta"
-                onClick={() => onElegir(h)}
-                className={`relative flex min-h-14 flex-1 flex-col items-center justify-center gap-1 border-b-2 text-xs font-bold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white ${
-                  h === "videos" ? (conVideos ? "solo-angosto" : "!hidden") : ""
-                } ${activa === h ? "border-marca text-white" : "border-transparent text-white/60 hover:text-white"}`}
-              >
-                <svg aria-hidden viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <path d={ICONO[h]} />
-                </svg>
-                {NOMBRE[h]}
-                {h === "musica" && sonando && <span className="absolute right-3 top-2 h-2 w-2 rounded-full bg-[#2fd673]"><span className="sr-only">Sonando</span></span>}
-              </button>
-            ))}
-          </div>
-          <button type="button" onClick={onCerrar} className="flex w-11 shrink-0 items-center justify-center text-2xl text-white/60 hover:text-white">
-            <span aria-hidden>×</span>
-            <span className="sr-only">Cerrar herramientas</span>
+      <aside data-herramientas id="panel-herramienta" aria-label={TITULO[activa]} className="herramientas">
+        <div className="flex shrink-0 items-center justify-between gap-2 pl-4 pr-1 pt-1">
+          <h2 className="text-lg leading-tight">{TITULO[activa]}</h2>
+          <button type="button" onClick={onCerrar} className="flex h-11 items-center gap-1.5 rounded px-3 text-sm font-bold text-white/70 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white">
+            Cerrar
+            <span aria-hidden className="text-xl leading-none">×</span>
           </button>
         </div>
-        <div ref={cuerpo} id="panel-herramienta" role="tabpanel" aria-labelledby={`tab-${activa}`} className="min-h-0 flex-1 overflow-y-auto p-4">
+        <div ref={cuerpo} className="min-h-0 flex-1 overflow-y-auto p-4 pt-3">
           {children}
         </div>
       </aside>

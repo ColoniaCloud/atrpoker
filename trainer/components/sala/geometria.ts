@@ -29,9 +29,9 @@ export const geometria = (w: number, h: number) => {
   return {
     vertical,
     /** Unidad de diseño: 1% del lado menor. Todo en la mesa escala con ella. */
-    u: Math.min(w, h * 1.05) / 100,
+    u: Math.min(w, h * (vertical ? 0.98 : 1.05)) / 100,
     mesa: { left: cx - ancho / 2, top: cy - alto / 2, width: ancho, height: alto },
-    cartaHeroe: vertical ? 14.8 : 12.4,
+    cartaHeroe: vertical ? 13.4 : 12.4,
     centro: { x: cx, y: cy },
     asientos: plano.asientos.map(aPx),
     apuestas: plano.apuestas.map(aPx),

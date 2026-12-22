@@ -28,7 +28,7 @@ import { TextoResponsable } from "@trainer/components/PieResponsable";
 import { MesaPoker } from "@trainer/components/sala/MesaPoker";
 import { BarraSala } from "@trainer/components/sala/BarraSala";
 import { Hoja } from "@trainer/components/sala/Hoja";
-import { Herramientas, type Herramienta } from "@trainer/components/sala/Herramientas";
+import { MenuHerramientas, PanelHerramienta, type Herramienta } from "@trainer/components/sala/Herramientas";
 import { ListaVideos } from "@trainer/components/sala/ListaVideos";
 import { PanelDatos } from "@trainer/components/sala/PanelDatos";
 import { PanelMusica } from "@trainer/components/sala/PanelMusica";
@@ -156,7 +156,6 @@ export function Entrenador({ rangos, nombreNivel, salas, videos }: Props) {
   const musica = useMusica();
   const [desde, setDesde] = useState(0);
   const [herramienta, setHerramienta] = useState<Herramienta | null>(null);
-  const [ultima, setUltima] = useState<Herramienta>("sugerencias");
   useEffect(() => {
     setDesde(Date.now());
     if (!window.matchMedia(PANTALLA_ANCHA).matches) return;
@@ -167,16 +166,11 @@ export function Entrenador({ rangos, nombreNivel, salas, videos }: Props) {
       // sin almacenamiento: se abre en sugerencias
     }
     if (guardada === "cerrada") return;
-    const h = HERRAMIENTAS.find((x) => x === guardada) ?? "sugerencias";
-    setHerramienta(h);
-    setUltima(h);
+    setHerramienta(HERRAMIENTAS.find((x) => x === guardada) ?? "sugerencias");
   }, []);
   const elegirHerramienta = (h: Herramienta | null) => {
     setHerramienta(h);
-    if (h) {
-      setUltima(h);
-      registrarEvento({ nombre: "trainer_herramienta", herramienta_abierta: h, nivel: rangos.nivel });
-    }
+    if (h) registrarEvento({ nombre: "trainer_herramienta", herramienta_abierta: h, nivel: rangos.nivel });
     // En el celular tapa la mesa: ahí no se recuerda abierta.
     if (!window.matchMedia(PANTALLA_ANCHA).matches) return;
     try {
@@ -289,9 +283,6 @@ export function Entrenador({ rangos, nombreNivel, salas, videos }: Props) {
         onRepaso={setRepaso}
         rapido={rapido}
         onRapido={alternarRapido}
-        herramientas={herramienta !== null}
-        sonando={musica.sonando}
-        onHerramientas={() => elegirHerramienta(herramienta ? null : ultima)}
       />
 
       <div className="sala-columnas">
@@ -335,11 +326,6 @@ export function Entrenador({ rangos, nombreNivel, salas, videos }: Props) {
             <>
               <p className="mb-2.5 text-center text-[17px] font-medium leading-tight">
                 {enTurno ? describirSpot(reparto.spot) : <span className="text-white/50">Repartiendo…</span>}
-                {enTurno && (
-                  <button type="button" onClick={() => elegirHerramienta("sugerencias")} className="solo-angosto ml-2 font-bold text-[#f2c14e] underline underline-offset-4">
-                    Sugerencia
-                  </button>
-                )}
               </p>
               <div className="grupo-acciones flex gap-2.5">
                 {acciones.map((a) => (
@@ -417,13 +403,7 @@ export function Entrenador({ rangos, nombreNivel, salas, videos }: Props) {
       </main>
 
       {herramienta && (
-        <Herramientas
-          activa={herramienta}
-          onElegir={elegirHerramienta}
-          onCerrar={() => elegirHerramienta(null)}
-          sonando={musica.sonando}
-          conVideos={clases.length > 0}
-        >
+        <PanelHerramienta activa={herramienta} onCerrar={() => elegirHerramienta(null)}>
           {herramienta === "sugerencias" &&
             (vista && !mostrarCuenta ? (
               <PanelSugerencias
@@ -438,10 +418,7 @@ export function Entrenador({ rangos, nombreNivel, salas, videos }: Props) {
               <p className="text-base font-medium text-white/80">Las sugerencias aparecen con cada mano que te toca jugar.</p>
             ))}
           {herramienta === "videos" && vista && (
-            <>
-              <h2 className="mb-3 text-lg leading-tight">Clases para esta situación</h2>
-              <ListaVideos videos={clases} situacion={vista.spot.id} nivel={rangos.nivel} />
-            </>
+            <ListaVideos videos={clases} situacion={vista.spot.id} nivel={rangos.nivel} />
           )}
           {herramienta === "musica" && <PanelMusica musica={musica} />}
           {herramienta === "datos" && (
@@ -457,8 +434,9 @@ export function Entrenador({ rangos, nombreNivel, salas, videos }: Props) {
               }}
             />
           )}
-        </Herramientas>
+        </PanelHerramienta>
       )}
+      <MenuHerramientas activa={herramienta} onElegir={elegirHerramienta} sonando={musica.sonando} conVideos={clases.length > 0} />
       </div>
 
       <AnimatePresence>

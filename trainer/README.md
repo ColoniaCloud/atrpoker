@@ -40,7 +40,7 @@ trainer/
 - `components/sala/geometria.ts`: dónde va cada elemento, en vertical (celular) y horizontal (PC).
 - `lib/entrenador/guion.ts`: qué hace cada rival antes del turno del jugador y los tamaños de
   apuesta. Son ilustrativos: la corrección usa solo los rangos.
-- `components/sala/Herramientas.tsx`: menú de la derecha (sugerencias, clases, música y mis datos).
+- `components/sala/Herramientas.tsx`: menú siempre visible (sugerencias, clases, música y mis datos).
   Los textos y cálculos de las sugerencias están en `lib/entrenador/sugerencias.ts`; los números
   salen de los rangos cargados.
 - `lib/videos-situacion.ts`: qué clases de la escuela se recomiendan en cada situación.

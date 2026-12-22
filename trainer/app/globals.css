@@ -54,7 +54,7 @@
       linear-gradient(180deg, hsl(199 70% 5%) 0%, hsl(200 75% 7%) 55%, hsl(200 80% 3%) 100%);
     padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
   }
-  .sala-columnas { @apply flex min-h-0 flex-1; }
+  .sala-columnas { @apply flex min-h-0 flex-1 flex-col; --menu: 3.5rem; }
   .sala-cuerpo {
     @apply flex min-h-0 min-w-0 flex-1 flex-col;
   }
@@ -72,12 +72,29 @@
   .video:hover .video-play { @apply bg-marca; }
   .video-duracion { @apply absolute bottom-1 right-1 rounded-sm bg-black/80 px-1 text-xs font-medium tabular-nums leading-4 text-white; }
 
-  /* Herramientas, a la derecha. */
+  /* Menú de herramientas: barra inferior en el celular, columna derecha en PC. */
+  .menu-herramientas {
+    @apply relative z-50 flex shrink-0 items-stretch border-t border-white/10 bg-[#0a171e];
+    height: var(--menu);
+  }
+  .menu-boton {
+    @apply relative flex flex-1 flex-col items-center justify-center gap-1 text-xs font-bold leading-none text-white/70 transition-colors hover:text-white;
+    @apply focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white;
+  }
+  .menu-boton[aria-expanded="true"] { @apply bg-white/10 text-white; }
+  .menu-boton[aria-expanded="true"]::before {
+    @apply absolute bg-marca;
+    content: "";
+    inset: 0 0 auto 0;
+    height: 3px;
+  }
+
+  /* Herramienta abierta: se desliza desde la derecha, sin tapar el menú. */
   .herramientas {
     @apply fixed right-0 top-0 z-50 flex flex-col bg-[#0a171e];
-    height: 100dvh;
+    bottom: calc(var(--menu) + env(safe-area-inset-bottom));
     width: min(23rem, 90vw);
-    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) 0;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 0;
     box-shadow: -12px 0 50px rgb(0 0 0 / 0.7);
     animation: entrar-derecha 0.22s ease-out;
   }
@@ -330,20 +347,34 @@
       grid-template-rows: repeat(4, minmax(0, 1fr));
     }
     .columna-videos .video-miniatura { @apply aspect-auto flex-1; }
+    .sala-columnas { @apply flex-row; }
+    .menu-herramientas {
+      @apply z-auto flex-col justify-start gap-1 border-t-0 bg-transparent px-1.5 pt-2;
+      height: auto;
+      width: 6rem;
+    }
+    .menu-boton { @apply flex-none rounded-md text-[13px]; height: 4.5rem; }
+    .menu-boton[aria-expanded="true"]::before { inset: 0.75rem auto 0.75rem 0; width: 3px; height: auto; }
     .herramientas {
       @apply static z-auto shrink-0;
-      height: auto;
-      width: 21rem;
-      padding: 0;
-      margin-top: 0.5rem;
+      width: 20rem;
+      padding: 0.25rem 0 0;
       background: rgb(4 14 19 / 0.6);
-      box-shadow: inset 1px 0 0 rgb(255 255 255 / 0.08);
+      box-shadow: inset 1px 0 0 rgb(255 255 255 / 0.08), inset -1px 0 0 rgb(255 255 255 / 0.08);
       animation: none;
     }
     .herramientas-fondo { display: none; }
   }
   /* Celular acostado: el panel pasa al costado para no comerle alto a la mesa. */
   @media (orientation: landscape) and (max-height: 520px) {
+    .sala-columnas { @apply flex-row; }
+    .menu-herramientas {
+      @apply flex-col border-l border-t-0;
+      height: auto;
+      width: 5rem;
+    }
+    .menu-boton[aria-expanded="true"]::before { inset: 0 auto 0 0; width: 3px; height: auto; }
+    .herramientas { bottom: 0; right: calc(5rem + env(safe-area-inset-right)); padding-right: 0; }
     .sala-cuerpo { flex-direction: row; }
     .sala-panel { width: 17rem; margin: 0; min-height: 0; justify-content: center; }
     .sala-panel .grupo-acciones { flex-direction: column; }
