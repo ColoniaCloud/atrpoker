@@ -4,6 +4,7 @@ import { cargarRangos } from "@trainer/lib/rangos/cargar";
 import { IDS_NIVELES, NIVELES, type NivelId } from "@trainer/lib/niveles";
 import { Entrenador } from "@trainer/components/entrenador/Entrenador";
 import { obtenerSalasCTA } from "@trainer/lib/salas";
+import { obtenerVideos } from "@trainer/lib/videos";
 
 export const revalidate = 3600;
 
@@ -27,6 +28,6 @@ export default async function EntrenarPage({ params }: Props) {
   const { nivel } = await params;
   if (!esNivel(nivel)) notFound();
   const n = NIVELES[nivel];
-  const salas = await obtenerSalasCTA();
-  return <Entrenador rangos={cargarRangos(nivel)} nombreNivel={n.nombre} salas={salas} />;
+  const [salas, videos] = await Promise.all([obtenerSalasCTA(), obtenerVideos()]);
+  return <Entrenador rangos={cargarRangos(nivel)} nombreNivel={n.nombre} salas={salas} videos={videos} />;
 }

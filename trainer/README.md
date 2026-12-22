@@ -40,6 +40,11 @@ trainer/
 - `components/sala/geometria.ts`: dónde va cada elemento, en vertical (celular) y horizontal (PC).
 - `lib/entrenador/guion.ts`: qué hace cada rival antes del turno del jugador y los tamaños de
   apuesta. Son ilustrativos: la corrección usa solo los rangos.
+- `components/sala/Herramientas.tsx`: menú de la derecha (sugerencias, clases, música y mis datos).
+  Los textos y cálculos de las sugerencias están en `lib/entrenador/sugerencias.ts`; los números
+  salen de los rangos cargados.
+- `lib/videos-situacion.ts`: qué clases de la escuela se recomiendan en cada situación.
+- `lib/musica.ts` y `public/musica`: temas del reproductor, todos en dominio público (CC0).
 - `components/marca/Logo.tsx`: logo en Roboto Condensed Black itálica (fuente en `app/fonts`).
 
 ## Rangos

@@ -28,6 +28,14 @@ import { TextoResponsable } from "@trainer/components/PieResponsable";
 import { MesaPoker } from "@trainer/components/sala/MesaPoker";
 import { BarraSala } from "@trainer/components/sala/BarraSala";
 import { Hoja } from "@trainer/components/sala/Hoja";
+import { Herramientas, type Herramienta } from "@trainer/components/sala/Herramientas";
+import { ListaVideos } from "@trainer/components/sala/ListaVideos";
+import { PanelDatos } from "@trainer/components/sala/PanelDatos";
+import { PanelMusica } from "@trainer/components/sala/PanelMusica";
+import { PanelSugerencias } from "@trainer/components/sala/PanelSugerencias";
+import { PublicidadSala } from "@trainer/components/sala/PublicidadSala";
+import { useMusica } from "@trainer/components/sala/useMusica";
+import { videosDe, type Video } from "@trainer/lib/videos-situacion";
 import { GrillaRango } from "./GrillaRango";
 
 /** Cada cuántas manos aparece una sala con rakeback ATR en el feedback. */
@@ -35,6 +43,10 @@ const CADA_MANOS_CTA = 15;
 const HITOS_MANOS = [10, 50, 100, 250, 500, 1000];
 const ORDEN_BOTONES: Accion[] = ["fold", "limp", "call", "raise", "3bet", "4bet", "squeeze"];
 const CLAVE_RAPIDO = "atr-trainer:rapido";
+const CLAVE_HERRAMIENTA = "atr-trainer:herramienta";
+const HERRAMIENTAS: Herramienta[] = ["sugerencias", "musica", "datos"];
+/** Desde este ancho entran la columna de clases, la mesa y las herramientas a la vez (igual que en globals.css). */
+const PANTALLA_ANCHA = "(min-width: 1100px)";
 
 type Reparto = { id: number; spot: Spot; mano: Mano; cartas: [TCarta, TCarta] };
 type Respuesta = { accion: Accion; evaluacion: Evaluacion };
@@ -71,9 +83,9 @@ const TEXTO_RESULTADO = {
   error: { titulo: "Error", clase: "text-[#ff6b73]" },
 } as const;
 
-type Props = { rangos: ArchivoRangos; nombreNivel: string; salas: SalaCTA[] };
+type Props = { rangos: ArchivoRangos; nombreNivel: string; salas: SalaCTA[]; videos: Record<string, Video> };
 
-export function Entrenador({ rangos, nombreNivel, salas }: Props) {
+export function Entrenador({ rangos, nombreNivel, salas, videos }: Props) {
   const [tipos, setTipos] = useState<TipoSpot[]>([]);
   const disponibles = useMemo(() => filtrarSpots(rangos.spots, tipos), [rangos.spots, tipos]);
   // El reparto usa azar: se hace recién en el cliente para evitar diferencias de hidratación.
@@ -133,8 +145,47 @@ export function Entrenador({ rangos, nombreNivel, salas }: Props) {
   }, [siguiente, listo]);
 
   const enTurno = reparto !== null && turnoDe === reparto.id;
-  const idReparto = reparto?.id ?? 0;
-  const onTurno = useCallback(() => setTurnoDe(idReparto), [idReparto]);
+  const onTurno = useCallback(() => {
+    if (!reparto) return;
+    setTurnoDe(reparto.id);
+    setVista(reparto);
+  }, [reparto]);
+  // Lo que comentan las clases y sugerencias. Cambia recién al llegar el turno, para no adelantar la mano mientras se reparte.
+  const [vista, setVista] = useState<Reparto | null>(null);
+
+  const musica = useMusica();
+  const [desde, setDesde] = useState(0);
+  const [herramienta, setHerramienta] = useState<Herramienta | null>(null);
+  const [ultima, setUltima] = useState<Herramienta>("sugerencias");
+  useEffect(() => {
+    setDesde(Date.now());
+    if (!window.matchMedia(PANTALLA_ANCHA).matches) return;
+    let guardada: string | null = null;
+    try {
+      guardada = localStorage.getItem(CLAVE_HERRAMIENTA);
+    } catch {
+      // sin almacenamiento: se abre en sugerencias
+    }
+    if (guardada === "cerrada") return;
+    const h = HERRAMIENTAS.find((x) => x === guardada) ?? "sugerencias";
+    setHerramienta(h);
+    setUltima(h);
+  }, []);
+  const elegirHerramienta = (h: Herramienta | null) => {
+    setHerramienta(h);
+    if (h) {
+      setUltima(h);
+      registrarEvento({ nombre: "trainer_herramienta", herramienta_abierta: h, nivel: rangos.nivel });
+    }
+    // En el celular tapa la mesa: ahí no se recuerda abierta.
+    if (!window.matchMedia(PANTALLA_ANCHA).matches) return;
+    try {
+      localStorage.setItem(CLAVE_HERRAMIENTA, h ?? "cerrada");
+    } catch {
+      // la preferencia dura lo que dura la visita
+    }
+  };
+  const clases = useMemo(() => (vista ? videosDe(vista.spot).flatMap((s) => videos[s] ?? []) : []), [vista, videos]);
 
   const empezo = useRef(false);
   const responder = useCallback(
@@ -193,6 +244,8 @@ export function Entrenador({ rangos, nombreNivel, salas }: Props) {
     const onKey = (e: KeyboardEvent) => {
       if (e.metaKey || e.ctrlKey || e.altKey) return;
       if (bloqueado || verRango || verInfo) return;
+      // Espacio y Enter sobre un botón de las herramientas son para ese botón, no para la mesa.
+      if ((e.key === " " || e.key === "Enter") && (e.target as Element | null)?.closest?.("[data-herramientas], a")) return;
       if (respuesta && (e.key === " " || e.key === "Enter")) {
         e.preventDefault();
         siguiente();
@@ -236,10 +289,22 @@ export function Entrenador({ rangos, nombreNivel, salas }: Props) {
         onRepaso={setRepaso}
         rapido={rapido}
         onRapido={alternarRapido}
+        herramientas={herramienta !== null}
+        sonando={musica.sonando}
+        onHerramientas={() => elegirHerramienta(herramienta ? null : ultima)}
       />
+
+      <div className="sala-columnas">
+      {clases.length > 0 && !mostrarCuenta && (
+        <aside aria-label="Clases para esta situación" className="columna-videos">
+          <h2 className="text-base leading-tight">Clases para esta situación</h2>
+          <ListaVideos videos={clases} situacion={vista!.spot.id} nivel={rangos.nivel} />
+        </aside>
+      )}
 
       <main className="sala-cuerpo">
         {reparto && !mostrarCuenta ? (
+          <div className="relative flex min-h-0 min-w-0 flex-1">
           <MesaPoker
             mano={reparto}
             rapido={rapido}
@@ -247,6 +312,8 @@ export function Entrenador({ rangos, nombreNivel, salas }: Props) {
             acierto={respuesta ? respuesta.evaluacion.resultado !== "error" : null}
             onTurno={onTurno}
           />
+          {!salaCta && !bloqueado && <PublicidadSala salas={salas} nivel={rangos.nivel} />}
+          </div>
         ) : (
           <div className="flex-1" />
         )}
@@ -268,6 +335,11 @@ export function Entrenador({ rangos, nombreNivel, salas }: Props) {
             <>
               <p className="mb-2.5 text-center text-[17px] font-medium leading-tight">
                 {enTurno ? describirSpot(reparto.spot) : <span className="text-white/50">Repartiendo…</span>}
+                {enTurno && (
+                  <button type="button" onClick={() => elegirHerramienta("sugerencias")} className="solo-angosto ml-2 font-bold text-[#f2c14e] underline underline-offset-4">
+                    Sugerencia
+                  </button>
+                )}
               </p>
               <div className="grupo-acciones flex gap-2.5">
                 {acciones.map((a) => (
@@ -343,6 +415,51 @@ export function Entrenador({ rangos, nombreNivel, salas }: Props) {
           </button>
         </div>
       </main>
+
+      {herramienta && (
+        <Herramientas
+          activa={herramienta}
+          onElegir={elegirHerramienta}
+          onCerrar={() => elegirHerramienta(null)}
+          sonando={musica.sonando}
+          conVideos={clases.length > 0}
+        >
+          {herramienta === "sugerencias" &&
+            (vista && !mostrarCuenta ? (
+              <PanelSugerencias
+                idMano={vista.id}
+                spot={vista.spot}
+                mano={vista.mano}
+                spots={rangos.spots}
+                respondida={respuesta !== null && vista.id === reparto?.id}
+                acierto={respuesta !== null && respuesta.evaluacion.resultado !== "error"}
+              />
+            ) : (
+              <p className="text-base font-medium text-white/80">Las sugerencias aparecen con cada mano que te toca jugar.</p>
+            ))}
+          {herramienta === "videos" && vista && (
+            <>
+              <h2 className="mb-3 text-lg leading-tight">Clases para esta situación</h2>
+              <ListaVideos videos={clases} situacion={vista.spot.id} nivel={rangos.nivel} />
+            </>
+          )}
+          {herramienta === "musica" && <PanelMusica musica={musica} />}
+          {herramienta === "datos" && (
+            <PanelDatos
+              progreso={progreso}
+              rangos={rangos}
+              nombreNivel={nombreNivel}
+              desde={desde}
+              pendientes={pendientes.length}
+              onRepasar={() => {
+                setRepaso(true);
+                if (!window.matchMedia(PANTALLA_ANCHA).matches) elegirHerramienta(null);
+              }}
+            />
+          )}
+        </Herramientas>
+      )}
+      </div>
 
       <AnimatePresence>
         {verRango && reparto && (

@@ -16,6 +16,9 @@ type Props = {
   onRepaso: (activo: boolean) => void;
   rapido: boolean;
   onRapido: () => void;
+  herramientas: boolean;
+  sonando: boolean;
+  onHerramientas: () => void;
 };
 
 const claseTab = (activo: boolean) =>
@@ -92,6 +95,19 @@ export function BarraSala(p: Props) {
             ))}
           </dl>
         </Link>
+        <button
+          type="button"
+          onClick={p.onHerramientas}
+          aria-expanded={p.herramientas}
+          title="Herramientas"
+          className={`relative -mr-1.5 flex h-11 w-11 items-center justify-center lg:ml-2 ${p.herramientas ? "text-white" : "text-white/75 hover:text-white"}`}
+        >
+          <svg aria-hidden viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
+            <path d="M4 7h16M4 12h16M4 17h16" />
+          </svg>
+          {p.sonando && <span aria-hidden className="absolute right-1.5 top-2 h-2 w-2 rounded-full bg-[#2fd673]" />}
+          <span className="sr-only">Herramientas: sugerencias, música y mis datos</span>
+        </button>
       </div>
     </header>
   );

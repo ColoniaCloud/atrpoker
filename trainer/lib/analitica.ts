@@ -14,6 +14,8 @@ export type EventoTrainer =
   | { nombre: "trainer_hito_manos"; nivel: string; manos: number }
   | { nombre: "trainer_limite_sin_cuenta"; nivel: string }
   | { nombre: "trainer_repaso"; nivel: string }
+  | { nombre: "trainer_herramienta"; herramienta_abierta: string; nivel: string }
+  | { nombre: "trainer_video"; clase: string; situacion: string; nivel: string }
   | { nombre: "sign_up"; method: "cuenta_atr" }
   | { nombre: "login"; method: "cuenta_atr" }
   | { nombre: "trainer_cta_sala"; sala: string; ubicacion: string; nivel?: string };

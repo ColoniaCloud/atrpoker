@@ -19,7 +19,7 @@ const HORIZONTAL: Plano = {
 };
 
 export const geometria = (w: number, h: number) => {
-  const vertical = h > w * 0.8;
+  const vertical = h > w * 0.92;
   const plano = vertical ? VERTICAL : HORIZONTAL;
   const alto = h * (vertical ? 0.86 : 0.83);
   const ancho = vertical ? Math.min(w * 0.79, alto * 0.95) : Math.min(w * 0.88, alto * 2.05);
