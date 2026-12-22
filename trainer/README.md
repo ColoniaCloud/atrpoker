@@ -36,7 +36,8 @@ trainer/
 
 - **Mid-Stakes**: tablas de ATR v2.2 (marzo de 2023), `estado: a confirmar` hasta que las
   apruebe un coach. Sin squeeze.
-- **Microlímites**: datos de ejemplo (`estado: provisorio`), faltan las tablas reales.
+- **Microlímites**: tablas publicadas en atrpoker.com/tablas/microlimites, leídas de capturas
+  (diciembre de 2026), `estado: a confirmar`. Sin squeeze.
 
 El trainer avisa en pantalla en ambos casos. Para editarlos ver
 [`rangos/COMO-CARGAR-RANGOS.md`](rangos/COMO-CARGAR-RANGOS.md).

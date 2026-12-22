@@ -1,90 +1,163 @@
 # ─────────────────────────────────────────────────────────────────────
 #  RANGOS PREFLOP · MICROLÍMITES (NL2 – NL10) · 6-max cash · 100bb
 #
-#  ⚠ DATOS DE EJEMPLO. NO SON RANGOS REALES NI GTO.
-#  Sirven solo para probar el trainer hasta que Dogthor (o el coach que
-#  ATR designe) cargue los rangos definitivos. Mientras "estado" diga
-#  "provisorio", el trainer muestra el aviso "Rangos provisorios – no calibrados".
+#  Fuente: tablas de atrpoker.com/tablas/microlimites, leídas de capturas
+#  de pantalla (diciembre de 2026). Falta la confirmación de un coach;
+#  mientras tanto el estado es "a confirmar" y el trainer lo avisa.
+#  Cuando el coach las apruebe, cambiar el estado a "validado".
+#
+#  Criterios tomados hasta esa confirmación:
+#   - RFI: son todas las manos pintadas en la tabla vs 3-bet de cada posición.
+#   - RFI CO: la tabla OOP incluye K4s, T7s, 65s y 54s, y la IP no. Se usa la
+#     OOP, y esas cuatro manos cuentan como fold contra un 3-bet de SB o BB.
+#   - Respuesta al 3-bet: UTG, MP y CO usan su tabla OOP contra las
+#     posiciones de atrás y su tabla IP contra SB y BB.
+#   - "BB vs Early" se usa solo contra UTG.
+#   - Squeeze no está cargado: las tablas no dicen qué manos se pagan.
 #
 #  Cómo editar este archivo: ver COMO-CARGAR-RANGOS.md en esta carpeta.
 # ─────────────────────────────────────────────────────────────────────
 
 titulo: Microlímites NL2-NL10
-estado: provisorio
-fuente: Datos de ejemplo del equipo técnico (pendiente de reemplazo por rangos del coach)
+estado: a confirmar
+fuente: Tablas de Microlímites publicadas en atrpoker.com.
 formato: 6-max cash · 100bb
 
-# ═══════════ RFI: nadie entró antes, ¿abrís o foldeás? ═══════════
+# ═══════════ RFI ═══════════
 
 [RFI UTG]
-Raise: 66+, ATs+, KTs+, QTs+, JTs, AJo+, KQo
+Raise: 66+, A2s+, K9s+, Q9s+, J9s+, T9s, ATo+, KJo+
 
 [RFI MP]
-Raise: 55+, A8s+, A5s, KTs+, QTs+, JTs, T9s, ATo+, KJo+
+Raise: 44+, A2s+, K8s+, Q9s+, J9s+, T9s, 98s, ATo+, KJo+, QJo
 
 [RFI CO]
-Raise: 33+, A2s+, K8s+, Q9s+, J9s+, T9s, 98s, 87s, A9o+, KTo+, QTo+, JTo
+Raise: 22+, A2s+, K4s+, Q7s+, J7s+, T9s-T7s, 98s-97s, 87s-86s, 76s, 65s, 54s, A9o+, KTo+, QTo+, JTo
 
 [RFI BTN]
-Raise: 22+, A2s+, K5s+, Q7s+, J7s+, T7s+, 97s+, 86s+, 76s, 65s, 54s, A5o+, K9o+, Q9o+, J9o+, T9o
+Raise: 22+, A2s+, K2s+, Q3s+, J5s+, T9s-T6s, 98s-96s, 87s-86s, 76s-75s, 65s-64s, 54s, A4o+, K8o+, Q9o+, J9o+, T9o
 
 [RFI SB]
-Raise: 22+, A2s+, K6s+, Q8s+, J8s+, T8s+, 98s, 87s, 76s, A7o+, KTo+, QTo+, JTo
-Raise: A6o:50, A5o:50, K9o:50
+Raise: 22+, A2s+, K2s+, Q2s+, J4s+, T9s-T6s, 98s-96s, 87s-85s, 76s-75s, 65s-64s, 54s, A4o+, K8o+, Q9o+, J9o+, T9o, 98o
 
-# ═══════════ VS OPEN: alguien abrió, ¿3-bet, call o fold? ═══════════
-# Encabezado: [vs open <tu posición> vs <quien abrió>]
+# ═══════════ VS OPEN ═══════════
 
 [vs open MP vs UTG]
-3bet: QQ+, AKs, AKo
-Call: JJ-77, AQs-AJs, KQs
+3bet: 99+, ATs+, A5s, KJs+, QJs, JTs, AQo+
+
+[vs open CO vs UTG]
+3bet: 88+, ATs+, A5s-A4s, KJs+, QJs, JTs, AQo+
 
 [vs open CO vs MP]
-3bet: QQ+, AKs, AKo, A5s:50
-Call: JJ-66, AQs-ATs, KJs+, QJs, JTs, AQo
+3bet: 88+, ATs+, A5s-A4s, KJs+, QJs, JTs, AQo+
+
+[vs open BTN vs UTG]
+3bet: 88+, ATs+, A5s-A4s, KTs+, QJs, JTs, T9s, AJo+
+
+[vs open BTN vs MP]
+3bet: 77+, A9s+, A5s-A4s, KTs+, QTs+, JTs, T9s, 76s, AJo+, KQo
 
 [vs open BTN vs CO]
-3bet: JJ+, AQs+, AKo, A5s, A4s
-Call: TT-22, AJs-A9s, KTs+, QTs+, JTs, T9s, 98s, AJo-ATo, KQo
+3bet: 66+, A8s+, A5s-A3s, K9s+, Q9s+, J9s+, T9s, 98s, 87s, 76s, 65s, ATo+, KQo
+
+[vs open SB vs UTG]
+3bet: 88+, ATs+, A5s, KTs+, QJs, JTs, T9s, 98s, AQo+
+
+[vs open SB vs MP]
+3bet: 88+, ATs+, A5s, KTs+, QJs, JTs, T9s, 98s, AQo+
+
+[vs open SB vs CO]
+3bet: 77+, ATs+, A5s-A4s, KTs+, QTs+, J9s+, T9s, 87s, 76s, AJo+
 
 [vs open SB vs BTN]
-3bet: TT+, AJs+, KQs, AQo+, A5s, A4s
-Call: 99-77, ATs, KJs, QJs
+3bet: 55+, A8s+, A5s-A3s, K9s+, Q9s+, J9s+, T9s-T8s, 87s, 76s, 65s, ATo+, KQo
+
+[vs open BB vs UTG]
+3bet: JJ+, ATs+, A5s-A4s, KJs+, QJs, JTs, T9s, 76s, 65s, AKo
+Call: TT-22, A9s-A6s, A3s-A2s, KTs-K4s, QTs-Q8s, J9s-J8s, T8s, 98s, 87s, 54s, AQo-ATo, KJo+
+
+[vs open BB vs CO]
+3bet: 99+, A9s+, A5s-A3s, KTs+, Q9s+, J9s+, T9s, 98s, 87s, 76s, 65s, 54s, AKo
+Call: 88-22, A8s-A6s, A2s, K9s-K2s, Q8s-Q3s, J8s-J6s, T8s-T6s, 97s-96s, 86s, AQo-A8o, KTo+, QTo+, JTo
 
 [vs open BB vs BTN]
-3bet: QQ+, AQs+, AKo
-Call: JJ-22, AJs-A2s, K7s+, Q8s+, J8s+, T8s+, 97s+, 87s, 76s, 65s, A8o-A2o, AQo-A9o, K9o+, QTo+, JTo
+3bet: 77+, A9s+, A5s-A3s, K9s+, Q9s+, J9s+, T9s-T8s, 98s-97s, 87s-86s, 76s, 65s, AQo+, KQo
+Call: 66-22, A8s-A6s, A2s, K8s-K2s, Q8s-Q2s, J8s-J4s, T7s-T6s, 96s, 54s, AJo-A8o, A5o, KJo-K9o, Q9o+, J9o+, T9o
 
 [vs open BB vs SB]
-3bet: TT+, AJs+, KQs, AJo+
-Call: 99-22, ATs-A2s, KJs-K6s, Q8s+, J8s+, T8s+, 98s, 87s, 76s, ATo-A7o, KTo+, QTo+, JTo
+3bet: 77+, A9s+, A5s-A3s, KTs+, K7s-K6s, QTs+, JTs, J8s, J5s, T9s, T5s, T2s, 98s, 87s, 76s, 65s, AJo+, A3o-A2o, K8o-K7o, Q8o, J8o
+Call: 66-22, A8s-A6s, A2s, K9s-K8s, K5s-K2s, Q9s-Q2s, J9s, J7s-J6s, J4s-J2s, T8s-T6s, T4s-T3s, 97s-95s, 86s-85s, 75s-74s, 64s-63s, 54s-53s, 43s, ATo-A4o, K9o+, Q9o+, J9o+, T9o-T8o, 98o
 
-# ═══════════ VS 3-BET: abriste y te 3-betearon ═══════════
-# Encabezado: [vs 3bet <desde dónde abriste> vs <quien te 3-beteó>]
+# ═══════════ VS 3-BET ═══════════
 
-[vs 3bet CO vs BTN]
+# tabla UTG vs 3-bet OOP
+[vs 3bet UTG vs MP]
+4bet: KK+, AKs, ATs
+Call: QQ-88, AQs-AJs, KQs, AKo
+
+# tabla UTG vs 3-bet OOP
+[vs 3bet UTG vs CO]
+4bet: KK+, AKs, ATs
+Call: QQ-88, AQs-AJs, KQs, AKo
+
+# tabla UTG vs 3-bet OOP
+[vs 3bet UTG vs BTN]
+4bet: KK+, AKs, ATs
+Call: QQ-88, AQs-AJs, KQs, AKo
+
+# tabla UTG vs 3-bet IP
+[vs 3bet UTG vs SB]
 4bet: KK+, AKs
-Call: QQ-88, AQs, AJs, KQs, AKo
+Call: QQ-99, AQs-AJs, KQs, AKo
+
+# tabla UTG vs 3-bet IP
+[vs 3bet UTG vs BB]
+4bet: KK+, AKs
+Call: QQ-99, AQs-AJs, KQs, AKo
+
+# tabla MP vs 3-bet OOP
+[vs 3bet MP vs CO]
+4bet: QQ+, AKs, AQo+
+Call: JJ-88, AQs-ATs, KJs+, QJs, JTs
+
+# tabla MP vs 3-bet OOP
+[vs 3bet MP vs BTN]
+4bet: QQ+, AKs, AQo+
+Call: JJ-88, AQs-ATs, KJs+, QJs, JTs
+
+# tabla MP vs 3-bet IP
+[vs 3bet MP vs SB]
+4bet: KK+, AKs
+Call: QQ-99, AQs-AJs, KJs+, AKo
+
+# tabla MP vs 3-bet IP
+[vs 3bet MP vs BB]
+4bet: KK+, AKs
+Call: QQ-99, AQs-AJs, KJs+, AKo
+
+# tabla CO vs 3-bet OOP
+[vs 3bet CO vs BTN]
+4bet: JJ+, AKs, AQo+
+Call: TT-77, AQs-ATs, KTs+, QTs+, JTs
+
+# tabla CO vs 3-bet IP
+[vs 3bet CO vs SB]
+4bet: QQ+, AKs, AQo+
+Call: JJ-77, AQs-ATs, KTs+, QTs+, JTs, T9s
+
+# tabla CO vs 3-bet IP
+[vs 3bet CO vs BB]
+4bet: QQ+, AKs, AQo+
+Call: JJ-77, AQs-ATs, KTs+, QTs+, JTs, T9s
 
 [vs 3bet BTN vs SB]
-4bet: QQ+, AKs, AKo
-Call: JJ-77, AQs-ATs, KJs+, QJs, JTs, AQo
+4bet: JJ+, AKs, A2s, AKo, AJo
+Call: TT-55, AQs-A8s, A5s-A3s, K9s+, Q9s+, J9s+, T9s, 98s, 87s, AQo, KQo
 
 [vs 3bet BTN vs BB]
-4bet: QQ+, AKs, AKo
-Call: JJ-77, AQs-ATs, KJs+, QJs, JTs, AQo
+4bet: QQ+, AKs, AKo, AJo
+Call: JJ-66, AQs-A9s, A5s-A3s, K9s+, Q9s+, J9s+, T9s, 98s, AQo, KQo
 
 [vs 3bet SB vs BB]
-4bet: QQ+, AKs, AKo
-Call: JJ-66, AQs-A9s, KTs+, QJs, JTs, AQo, AJo
-
-# ═══════════ SQUEEZE: alguien abrió y otro pagó ═══════════
-# Encabezado: [squeeze <tu posición> vs <quien abrió> + <quien pagó>]
-
-[squeeze BTN vs MP + CO]
-Squeeze: QQ+, AKs, AKo
-Call: JJ-77, AQs-ATs, KQs, QJs, JTs
-
-[squeeze BB vs CO + BTN]
-Squeeze: QQ+, AKs, AKo, A5s
-Call: JJ-22, AQs-A6s, A4s-A2s, KTs+, QTs+, JTs, T9s, 98s, 87s, AQo-ATo, KQo
+4bet: JJ+, AKs, A2s, AKo, AJo
+Call: TT-55, AQs-A8s, A5s-A3s, K9s+, Q9s+, J9s+, T9s, 98s, 87s, AQo, KQo
