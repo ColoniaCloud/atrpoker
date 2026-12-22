@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 
 export type Herramienta = "sugerencias" | "videos" | "musica" | "datos";
 
@@ -25,13 +25,21 @@ type PropsMenu = {
   onElegir: (h: Herramienta | null) => void;
   sonando: boolean;
   conVideos: boolean;
+  /** Cambia cada vez que hay una sugerencia nueva; el botón late una vez por cambio. */
+  novedad: string | null;
 };
 
 /**
  * Menú siempre visible: barra inferior en el celular y columna derecha en PC.
  * Cada botón abre su herramienta y, si ya está abierta, la cierra.
  */
-export function MenuHerramientas({ activa, onElegir, sonando, conVideos }: PropsMenu) {
+export function MenuHerramientas({ activa, onElegir, sonando, conVideos, novedad }: PropsMenu) {
+  // Lo último que el jugador ya vio: el punto de aviso queda hasta que abre las sugerencias.
+  const [vista, setVista] = useState<string | null>(null);
+  useEffect(() => {
+    if (activa === "sugerencias") setVista(novedad);
+  }, [activa, novedad]);
+  const sinVer = novedad !== null && activa !== "sugerencias" && novedad !== vista;
   return (
     <nav data-herramientas aria-label="Herramientas" className="menu-herramientas">
       {ORDEN.filter((h) => h !== "videos" || conVideos).map((h) => (
@@ -44,9 +52,11 @@ export function MenuHerramientas({ activa, onElegir, sonando, conVideos }: Props
           className={`menu-boton ${h === "videos" ? "solo-angosto" : ""}`}
         >
           <span className="relative">
+            {h === "sugerencias" && novedad && <span key={novedad} aria-hidden className="pulso" />}
             <svg aria-hidden viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <path d={ICONO[h]} />
             </svg>
+            {h === "sugerencias" && sinVer && <span aria-hidden className="aviso-nuevo" />}
             {h === "musica" && sonando && <span aria-hidden className="absolute -right-1.5 -top-0.5 h-2.5 w-2.5 rounded-full border-2 border-[#0a171e] bg-[#2fd673]" />}
           </span>
           {NOMBRE[h]}

@@ -152,6 +152,9 @@ export function Entrenador({ rangos, nombreNivel, salas, videos }: Props) {
   }, [reparto]);
   // Lo que comentan las clases y sugerencias. Cambia recién al llegar el turno, para no adelantar la mano mientras se reparte.
   const [vista, setVista] = useState<Reparto | null>(null);
+  const [acertoUltima, setAcertoUltima] = useState(false);
+  // Mientras se reparte la siguiente, la anterior sigue a la vista ya respondida.
+  const vistaRespondida = vista !== null && (respuesta !== null || vista.id !== reparto?.id);
 
   const musica = useMusica();
   const [desde, setDesde] = useState(0);
@@ -191,6 +194,7 @@ export function Entrenador({ rangos, nombreNivel, salas, videos }: Props) {
       }
       const evaluacion = evaluar(reparto.spot, reparto.mano, accion);
       setRespuesta({ accion, evaluacion });
+      setAcertoUltima(evaluacion.resultado !== "error");
       registrar({
         nivel: rangos.nivel,
         spotId: reparto.spot.id,
@@ -411,8 +415,8 @@ export function Entrenador({ rangos, nombreNivel, salas, videos }: Props) {
                 spot={vista.spot}
                 mano={vista.mano}
                 spots={rangos.spots}
-                respondida={respuesta !== null && vista.id === reparto?.id}
-                acierto={respuesta !== null && respuesta.evaluacion.resultado !== "error"}
+                respondida={vistaRespondida}
+                acierto={acertoUltima}
               />
             ) : (
               <p className="text-base font-medium text-white/80">Las sugerencias aparecen con cada mano que te toca jugar.</p>
@@ -436,7 +440,13 @@ export function Entrenador({ rangos, nombreNivel, salas, videos }: Props) {
           )}
         </PanelHerramienta>
       )}
-      <MenuHerramientas activa={herramienta} onElegir={elegirHerramienta} sonando={musica.sonando} conVideos={clases.length > 0} />
+      <MenuHerramientas
+        activa={herramienta}
+        onElegir={elegirHerramienta}
+        sonando={musica.sonando}
+        conVideos={clases.length > 0}
+        novedad={vista && !mostrarCuenta ? `${vista.id}-${vistaRespondida ? "respondida" : "turno"}` : null}
+      />
       </div>
 
       <AnimatePresence>

@@ -13,13 +13,15 @@ export function PanelSugerencias({ idMano, spot, mano, spots, respondida, aciert
   const [pistaDe, setPistaDe] = useState(0);
   const verPista = respondida || pistaDe === idMano;
   return (
-    <div className="space-y-5" aria-live="polite">
+    <div aria-live="polite">
+      {/* La clave por mano hace que el texto entre de nuevo, para que se note que cambió. */}
+      <div key={idMano} className="cambio space-y-5">
       <p className="text-lg font-bold leading-tight">{describirSpot(spot)}</p>
       <Bloque titulo="La situación">{s.concepto}</Bloque>
       <Bloque titulo="Qué dice la tabla">{s.numeros}</Bloque>
       <Bloque titulo={`Qué mirar en ${mano}`}>{s.mirar}</Bloque>
       {verPista ? (
-        <div className={`border-l-2 pl-3 ${!respondida ? "border-[#f2c14e]" : acierto ? "border-[#2fd673]" : "border-[#ff4b55]"}`}>
+        <div className={`cambio border-l-2 pl-3 ${!respondida ? "border-[#f2c14e]" : acierto ? "border-[#2fd673]" : "border-[#ff4b55]"}`}>
           <Bloque titulo={respondida ? (acierto ? "Bien: así se juega esta familia" : "Para la próxima") : "Pista"}>{s.pista}</Bloque>
         </div>
       ) : (
@@ -27,6 +29,7 @@ export function PanelSugerencias({ idMano, spot, mano, spots, respondida, aciert
           Ver pista para {mano}
         </button>
       )}
+      </div>
     </div>
   );
 }

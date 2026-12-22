@@ -89,6 +89,28 @@
     height: 3px;
   }
 
+  /* Sugerencia nueva: dos ondas doradas y un punto que queda hasta abrirla. */
+  .pulso {
+    @apply pointer-events-none absolute rounded-full;
+    inset: -0.5rem;
+    border: 2px solid #f2c14e;
+    opacity: 0;
+    animation: pulso 0.9s ease-out 2;
+  }
+  .pulso + svg { animation: destello 1.8s ease-out; }
+  .aviso-nuevo { @apply absolute -right-1 -top-0.5 h-2.5 w-2.5 rounded-full border-2 border-[#0a171e] bg-[#f2c14e]; }
+  .cambio { animation: cambio 0.35s ease-out; }
+  @keyframes pulso {
+    0% { opacity: 0.85; transform: scale(0.6); }
+    100% { opacity: 0; transform: scale(1.35); }
+  }
+  @keyframes destello {
+    0%, 60% { color: #f2c14e; }
+  }
+  @keyframes cambio {
+    from { opacity: 0; transform: translateX(12px); }
+  }
+
   /* Herramienta abierta: se desliza desde la derecha, sin tapar el menú. */
   .herramientas {
     @apply fixed right-0 top-0 z-50 flex flex-col bg-[#0a171e];
@@ -380,7 +402,7 @@
     .sala-panel .grupo-acciones { flex-direction: column; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .herramientas, .publicidad { animation: none; }
+    .herramientas, .publicidad, .pulso, .pulso + svg, .cambio { animation: none; }
     .placa-turno { animation: none; box-shadow: 0 0 0 2px #f2c14e; }
   }
 }
