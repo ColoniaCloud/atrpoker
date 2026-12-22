@@ -64,12 +64,24 @@ const manoPorCombos = (manos: Mano[], azar: Azar): Mano => {
 };
 
 /**
+ * Manos con las que se puede llegar a un spot. Frente a un 3-bet, solo las que
+ * el héroe abre desde su posición: nadie "abrió 72o desde UTG".
+ */
+export const manosPosibles = (spot: Spot, spots: Spot[]): Mano[] => {
+  if (spot.tipo !== "VS_3BET") return TODAS_LAS_MANOS;
+  const rfi = spots.find((s) => s.tipo === "RFI" && s.heroe === spot.heroe);
+  const abre = rfi ? Object.keys(rfi.estrategia) : [];
+  return abre.length > 0 ? abre : TODAS_LAS_MANOS;
+};
+
+/**
  * 70% de las veces la mano sale de la frontera del rango (decisiones que
  * enseñan); 30% de cualquier mano, como en una sesión real.
  */
-export const elegirMano = (spot: Spot, azar: Azar = Math.random): Mano => {
-  const interesantes = manosInteresantes(spot);
-  const pool = azar() < 0.7 && interesantes.length > 0 ? interesantes : TODAS_LAS_MANOS;
+export const elegirMano = (spot: Spot, spots: Spot[], azar: Azar = Math.random): Mano => {
+  const posibles = manosPosibles(spot, spots);
+  const interesantes = manosInteresantes(spot).filter((m) => posibles.includes(m));
+  const pool = azar() < 0.7 && interesantes.length > 0 ? interesantes : posibles;
   return manoPorCombos(pool, azar);
 };
 

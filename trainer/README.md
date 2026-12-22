@@ -34,8 +34,11 @@ trainer/
 
 ## Rangos
 
-Los rangos actuales son **datos de ejemplo** (`estado: provisorio`) y el trainer lo
-avisa en pantalla. Para cargar los definitivos ver
+- **Mid-Stakes**: tablas de ATR v2.2 (marzo de 2023), `estado: a confirmar` hasta que las
+  apruebe un coach. Sin squeeze.
+- **Microlímites**: datos de ejemplo (`estado: provisorio`), faltan las tablas reales.
+
+El trainer avisa en pantalla en ambos casos. Para editarlos ver
 [`rangos/COMO-CARGAR-RANGOS.md`](rangos/COMO-CARGAR-RANGOS.md).
 
 ## Cuenta ATR y progreso

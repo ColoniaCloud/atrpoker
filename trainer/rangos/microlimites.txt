@@ -19,7 +19,7 @@ formato: 6-max cash · 100bb
 [RFI UTG]
 Raise: 66+, ATs+, KTs+, QTs+, JTs, AJo+, KQo
 
-[RFI HJ]
+[RFI MP]
 Raise: 55+, A8s+, A5s, KTs+, QTs+, JTs, T9s, ATo+, KJo+
 
 [RFI CO]
@@ -35,11 +35,11 @@ Raise: A6o:50, A5o:50, K9o:50
 # ═══════════ VS OPEN: alguien abrió, ¿3-bet, call o fold? ═══════════
 # Encabezado: [vs open <tu posición> vs <quien abrió>]
 
-[vs open HJ vs UTG]
+[vs open MP vs UTG]
 3bet: QQ+, AKs, AKo
 Call: JJ-77, AQs-AJs, KQs
 
-[vs open CO vs HJ]
+[vs open CO vs MP]
 3bet: QQ+, AKs, AKo, A5s:50
 Call: JJ-66, AQs-ATs, KJs+, QJs, JTs, AQo
 
@@ -81,7 +81,7 @@ Call: JJ-66, AQs-A9s, KTs+, QJs, JTs, AQo, AJo
 # ═══════════ SQUEEZE: alguien abrió y otro pagó ═══════════
 # Encabezado: [squeeze <tu posición> vs <quien abrió> + <quien pagó>]
 
-[squeeze BTN vs HJ + CO]
+[squeeze BTN vs MP + CO]
 Squeeze: QQ+, AKs, AKo
 Call: JJ-77, AQs-ATs, KQs, QJs, JTs
 

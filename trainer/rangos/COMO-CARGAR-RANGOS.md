@@ -26,12 +26,14 @@ formato: 6-max cash · 100bb
 - **estado**: `provisorio` mientras los rangos sean de prueba. El trainer muestra el
   aviso “Rangos provisorios – no calibrados”. Cuando el coach los apruebe, cambiar a
   `validado` para que el aviso desaparezca.
+- `a confirmar`: rangos reales de ATR que un coach todavía no aprobó. El trainer lo
+  avisa con otro texto.
 - **fuente**: de dónde salen los rangos (coach, solver, programa).
 
 ## 2. Spots (situaciones)
 
 Cada situación empieza con un **encabezado entre corchetes** y abajo las acciones.
-Las posiciones son: `UTG`, `HJ` (también se acepta `MP`), `CO`, `BTN`, `SB`, `BB`.
+Las posiciones son: `UTG`, `MP` (también se acepta `HJ`), `CO`, `BTN`, `SB`, `BB`.
 
 | Situación | Encabezado | Acciones posibles |
 |---|---|---|

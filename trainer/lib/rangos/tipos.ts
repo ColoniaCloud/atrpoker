@@ -2,7 +2,7 @@
 // Los rangos se escriben en archivos de texto (carpeta /rangos) y se
 // convierten a estas estructuras con `parsearArchivoRangos`.
 
-export const POSICIONES = ["UTG", "HJ", "CO", "BTN", "SB", "BB"] as const;
+export const POSICIONES = ["UTG", "MP", "CO", "BTN", "SB", "BB"] as const;
 export type Posicion = (typeof POSICIONES)[number];
 
 export const TIPOS_SPOT = ["RFI", "VS_OPEN", "VS_3BET", "SQUEEZE"] as const;
@@ -37,7 +37,7 @@ export type Spot = {
   linea: number;
 };
 
-export type EstadoRangos = "provisorio" | "validado";
+export type EstadoRangos = "provisorio" | "a confirmar" | "validado";
 
 export type ArchivoRangos = {
   /** Slug del nivel, tomado del nombre del archivo (ej. "microlimites"). */

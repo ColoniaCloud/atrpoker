@@ -172,7 +172,9 @@ export function Estadisticas({ niveles, salas }: { niveles: Nivel[]; salas: Sala
           <section className="space-y-3 rounded-xl border border-border bg-card p-4">
             <h2 className="text-base">Por tipo de situación</h2>
             <ul className="space-y-3">
-              {(Object.keys(NOMBRE_TIPO) as TipoSpot[]).map((t) => (
+              {(Object.keys(NOMBRE_TIPO) as TipoSpot[])
+                .filter((t) => datosNivel.rangos.spots.some((s) => s.tipo === t))
+                .map((t) => (
                 <Barra key={t} etiqueta={NOMBRE_TIPO[t]} conteo={resumen.porTipo.get(t)} />
               ))}
             </ul>

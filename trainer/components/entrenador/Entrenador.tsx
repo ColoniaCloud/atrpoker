@@ -40,9 +40,9 @@ const FILTROS: { tipo: TipoSpot; etiqueta: string }[] = [
   { tipo: "SQUEEZE", etiqueta: "Squeeze" },
 ];
 
-const repartir = (spots: Spot[]): Reparto => {
+const repartir = (spots: Spot[], todos: Spot[]): Reparto => {
   const spot = elegirSpot(spots);
-  const mano = elegirMano(spot);
+  const mano = elegirMano(spot, todos);
   return { spot, mano, cartas: cartasDe(mano) };
 };
 
@@ -95,7 +95,7 @@ export function Entrenador({ rangos, nombreNivel, salas }: Props) {
   }, [progreso, listo]);
 
   const siguiente = useCallback(() => {
-    setReparto(repaso ? repartirRepaso(pendientesRef.current, rangos.spots, repartoRef.current) : repartir(disponibles));
+    setReparto(repaso ? repartirRepaso(pendientesRef.current, rangos.spots, repartoRef.current) : repartir(disponibles, rangos.spots));
     setRespuesta(null);
     setVerRango(false);
   }, [disponibles, repaso, rangos.spots]);
@@ -205,7 +205,7 @@ export function Entrenador({ rangos, nombreNivel, salas }: Props) {
         </Link>
       </div>
 
-      {rangos.estado === "provisorio" && <AvisoRangosProvisorios fuente={rangos.fuente} />}
+      <AvisoRangosProvisorios estado={rangos.estado} fuente={rangos.fuente} />
 
       {repaso ? (
         <div className="flex items-center justify-between rounded-lg border border-sky-500/40 bg-sky-500/10 px-3 py-2 text-sm">
@@ -227,7 +227,7 @@ export function Entrenador({ rangos, nombreNivel, salas }: Props) {
         >
           Todas
         </button>
-        {FILTROS.map((f) => {
+        {FILTROS.filter((f) => rangos.spots.some((s) => s.tipo === f.tipo)).map((f) => {
           const activo = tipos.includes(f.tipo);
           return (
             <button

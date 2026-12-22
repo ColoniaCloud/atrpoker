@@ -47,6 +47,7 @@ for (const id of IDS_NIVELES) {
   }
   console.log(`  ${archivo.titulo} · estado: ${archivo.estado.toUpperCase()} · ${archivo.spots.length} spots`);
   if (archivo.estado === "provisorio") console.log("  ⚠ Rangos PROVISORIOS: el trainer mostrará el aviso de 'no calibrados'.");
+  if (archivo.estado === "a confirmar") console.log("  ⚠ Rangos A CONFIRMAR: el trainer avisará que falta la confirmación del coach.");
   for (const s of archivo.spots) {
     console.log(`  ✓ [${s.id}] ${describirSpot(s)} → ${porcentajes(s)}`);
   }

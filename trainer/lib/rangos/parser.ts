@@ -53,8 +53,8 @@ const ALIAS_ACCION: Record<string, Accion> = {
 const ALIAS_POSICION: Record<string, Posicion> = {
   UTG: "UTG",
   EP: "UTG",
-  HJ: "HJ",
-  MP: "HJ",
+  MP: "MP",
+  HJ: "MP",
   CO: "CO",
   BTN: "BTN",
   BU: "BTN",
@@ -290,8 +290,8 @@ export const parsearArchivoRangos = (contenido: string, nivel: string): Resultad
     if (!meta[campo]) errores.push({ linea: 1, mensaje: `Falta el dato "${campo}:" al principio del archivo` });
   }
   const estado = meta.estado?.valor.toLowerCase();
-  if (estado && estado !== "provisorio" && estado !== "validado") {
-    errores.push({ linea: meta.estado.linea, mensaje: 'El estado debe ser "provisorio" o "validado"' });
+  if (estado && !["provisorio", "a confirmar", "validado"].includes(estado)) {
+    errores.push({ linea: meta.estado.linea, mensaje: 'El estado debe ser "provisorio", "a confirmar" o "validado"' });
   }
   if (spots.length === 0) errores.push({ linea: 1, mensaje: "El archivo no tiene ningún spot" });
 
