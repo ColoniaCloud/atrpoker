@@ -5,6 +5,8 @@ import type { SalaCTA } from "@trainer/lib/salas";
 import { urlSala } from "@trainer/lib/utm";
 import { registrarEvento } from "@trainer/lib/analitica";
 
+/** Salas cuyo logo tiene letras oscuras: necesitan fondo claro para leerse. */
+const LOGO_OSCURO = new Set(["ignition"]);
 const CADA_MS = 12_000;
 
 const textoRakeback = (r: string) => (/\d/.test(r) ? `Rakeback ${r.charAt(0).toLowerCase()}${r.slice(1)}` : "Rakeback exclusivo");
@@ -39,7 +41,7 @@ export function PublicidadSala({ salas, nivel }: { salas: SalaCTA[]; nivel: stri
       <span className="flex h-6 items-center">
         {sala.logo ? (
           // eslint-disable-next-line @next/next/no-img-element -- logo remoto de WordPress, tamaño chico
-          <img src={sala.logo.url} alt="" className="h-6 w-24 object-contain object-left" />
+          <img src={sala.logo.url} alt="" className={`h-6 object-contain ${LOGO_OSCURO.has(sala.slug) ? "w-auto rounded-sm bg-white/90 px-1" : "w-24 object-left"}`} />
         ) : (
           <span className="text-sm font-bold leading-none">{sala.nombre}</span>
         )}
