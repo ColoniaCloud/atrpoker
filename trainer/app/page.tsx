@@ -34,7 +34,7 @@ export default async function InicioPage() {
                   <span className="text-sm text-muted-foreground">
                     {n.stakes} · {n.rangos.spots.length} situaciones
                     {n.rangos.estado === "provisorio" && " · rangos provisorios"}
-                    {n.rangos.estado === "a confirmar" && " · tablas ATR, a confirmar"}
+                    {n.rangos.estado === "a confirmar" && " · tablas de ATR"}
                   </span>
                 </span>
                 <span aria-hidden className="text-2xl text-primary">→</span>

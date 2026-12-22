@@ -6,8 +6,8 @@ const TEXTOS: Record<Exclude<EstadoRangos, "validado">, { titulo: string; detall
     detalle: "No son rangos GTO ni recomendaciones de un coach: son datos de ejemplo para probar el trainer.",
   },
   "a confirmar": {
-    titulo: "Tablas de ATR – a confirmar por el coach",
-    detalle: "Son rangos de las tablas preflop de ATR. Falta que un coach confirme que siguen vigentes.",
+    titulo: "Tablas de ATR – detalles en revisión",
+    detalle: "Son las tablas preflop vigentes de ATR. Un coach todavía tiene que revisar algunos criterios con que las aplica el trainer.",
   },
 };
 

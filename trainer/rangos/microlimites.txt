@@ -2,9 +2,9 @@
 #  RANGOS PREFLOP · MICROLÍMITES (NL2 – NL10) · 6-max cash · 100bb
 #
 #  Fuente: tablas de atrpoker.com/tablas/microlimites, leídas de capturas
-#  de pantalla (diciembre de 2026). Falta la confirmación de un coach;
-#  mientras tanto el estado es "a confirmar" y el trainer lo avisa.
-#  Cuando el coach las apruebe, cambiar el estado a "validado".
+#  de pantalla (diciembre de 2026). ATR confirmó que están vigentes. Falta que
+#  un coach revise los criterios de abajo; mientras tanto el estado es
+#  "a confirmar" y el trainer lo avisa. Cuando los apruebe, cambiar el estado a "validado".
 #
 #  Criterios tomados hasta esa confirmación:
 #   - RFI: son todas las manos pintadas en la tabla vs 3-bet de cada posición.
