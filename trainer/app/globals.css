@@ -21,6 +21,7 @@
     --border: 199 40% 14%;
     --ring: 142 70% 40%;
     --radius: 0.5rem;
+    --marca: 0 84% 48%;
     color-scheme: dark;
   }
 
@@ -35,5 +36,257 @@
 
   h1, h2, h3 {
     @apply font-display font-bold;
+  }
+}
+
+@layer components {
+  .logo-atr {
+    @apply inline-flex select-none whitespace-nowrap font-display font-black italic leading-none;
+    letter-spacing: -0.02em;
+  }
+
+  /* ───────── Sala: ambiente a pantalla completa ───────── */
+  .sala {
+    @apply fixed inset-0 flex flex-col overflow-hidden font-display;
+    height: 100dvh;
+    background:
+      radial-gradient(60% 45% at 50% 38%, hsl(199 60% 17%) 0%, transparent 100%),
+      linear-gradient(180deg, hsl(199 70% 5%) 0%, hsl(200 75% 7%) 55%, hsl(200 80% 3%) 100%);
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  }
+  .sala-cuerpo {
+    @apply flex min-h-0 flex-1 flex-col;
+  }
+  .sala-panel {
+    @apply mx-auto flex w-full max-w-2xl shrink-0 flex-col justify-end px-3 pb-1.5;
+    min-height: 10.25rem;
+  }
+
+  /* ───────── Mesa ───────── */
+  .mesa {
+    @apply h-full w-full;
+    --baranda: clamp(9px, calc(var(--u, 5px) * 3.4), 26px);
+    transform: perspective(1100px) rotateX(16deg);
+  }
+  .mesa-baranda {
+    @apply h-full w-full rounded-full;
+    padding: var(--baranda);
+    background:
+      linear-gradient(180deg, rgb(255 255 255 / 0.16), transparent 9%, transparent 90%, rgb(255 255 255 / 0.05)),
+      linear-gradient(180deg, #2b2f33 0%, #17191c 30%, #0b0c0e 100%);
+    box-shadow:
+      inset 0 2px 1px rgb(255 255 255 / 0.22),
+      inset 0 -5px 9px rgb(0 0 0 / 0.7),
+      0 calc(var(--baranda) * 0.55) 0 #060708,
+      0 calc(var(--baranda) * 0.62) 0 rgb(255 255 255 / 0.07),
+      0 calc(var(--baranda) * 2.4) calc(var(--baranda) * 2.4) rgb(0 0 0 / 0.75);
+  }
+  .mesa-luz {
+    @apply h-full w-full rounded-full;
+    padding: 2px;
+    background: linear-gradient(180deg, hsl(var(--marca)), hsl(0 90% 30%) 50%, hsl(var(--marca)));
+    box-shadow: 0 0 calc(var(--baranda) * 0.6) hsl(var(--marca) / 0.55);
+  }
+  .mesa-pano {
+    @apply relative flex h-full w-full items-center justify-center rounded-full;
+    background:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .22 0'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E"),
+      radial-gradient(70% 62% at 50% 42%, #1a7285 0%, #0f4f60 52%, #07303c 100%);
+    box-shadow:
+      inset 0 calc(var(--baranda) * 0.7) calc(var(--baranda) * 1.3) rgb(0 0 0 / 0.65),
+      inset 0 0 calc(var(--baranda) * 2) rgb(0 0 0 / 0.4);
+  }
+  .mesa-linea {
+    @apply pointer-events-none absolute rounded-full border border-white/15;
+    inset: 13%;
+  }
+  .mesa-logo {
+    font-size: calc(var(--u) * 7.6);
+    opacity: 0.92;
+    transform: translateY(12%);
+    filter: drop-shadow(0 1px 0 rgb(0 0 0 / 0.45));
+  }
+
+  .mesa-lobby {
+    @apply block rounded-full pb-3 transition-[filter,transform] duration-200 hover:brightness-110;
+    @apply focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white;
+    --u: 4px;
+    aspect-ratio: 1.75;
+  }
+  .mesa-lobby-boton {
+    @apply mt-3 inline-block rounded-lg bg-marca px-5 py-2 text-lg font-bold leading-none text-white group-active:translate-y-px;
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.3), 0 3px 0 hsl(0 90% 26%);
+  }
+
+  /* Los elementos sobre la mesa se posicionan por su centro. */
+  .asiento, .avatar, .fichas, .bote, .boton-dealer {
+    @apply absolute -translate-x-1/2 -translate-y-1/2;
+  }
+
+  .asiento {
+    @apply flex flex-col items-center transition-[opacity,filter] duration-300;
+    width: calc(var(--u) * 19);
+  }
+  .asiento-fuera {
+    opacity: 0.5;
+    filter: saturate(0.4);
+  }
+  .avatar {
+    @apply absolute transition-[opacity,filter] duration-300;
+    top: calc(var(--u) * -8.6);
+    width: calc(var(--u) * 14);
+    height: calc(var(--u) * 14);
+    max-width: none;
+    border-radius: 999px;
+    box-shadow: 0 0 0 max(1.5px, calc(var(--u) * 0.35)) #3a4c56, 0 6px 14px rgb(0 0 0 / 0.55);
+  }
+  .placa {
+    @apply relative z-20 flex w-full flex-col items-center leading-none;
+    padding: calc(var(--u) * 1.1) 0 calc(var(--u) * 1);
+    border-radius: calc(var(--u) * 1.6);
+    background: linear-gradient(180deg, #24313a, #0d151a);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.18), 0 0 0 1px #000, 0 4px 10px rgb(0 0 0 / 0.6);
+  }
+  .placa-pos {
+    @apply font-bold text-white;
+    font-size: max(12px, calc(var(--u) * 3.3));
+  }
+  .placa-stack {
+    @apply font-medium tabular-nums text-[#f2c14e];
+    margin-top: calc(var(--u) * 0.5);
+    font-size: max(11px, calc(var(--u) * 2.9));
+  }
+  .placa-accion {
+    @apply absolute whitespace-nowrap rounded-full font-bold text-white;
+    top: calc(100% - var(--u) * 0.9);
+    padding: calc(var(--u) * 0.45) calc(var(--u) * 1.9);
+    font-size: max(11px, calc(var(--u) * 2.7));
+    box-shadow: 0 2px 5px rgb(0 0 0 / 0.5);
+  }
+  .placa-turno {
+    animation: turno 1.3s ease-in-out infinite;
+  }
+  .placa-bien { box-shadow: 0 0 0 2px #2fd673, 0 0 22px 3px rgb(47 214 115 / 0.65); }
+  .placa-mal { box-shadow: 0 0 0 2px #ff4b55, 0 0 22px 3px rgb(255 75 85 / 0.65); }
+  @keyframes turno {
+    0%, 100% { box-shadow: 0 0 0 2px #f2c14e, 0 0 6px 0 rgb(242 193 78 / 0.4); }
+    50% { box-shadow: 0 0 0 2px #f2c14e, 0 0 20px 4px rgb(242 193 78 / 0.65); }
+  }
+
+  /* ───────── Naipes ───────── */
+  .naipe {
+    --cw: calc(var(--u) * 6.4);
+    @apply absolute overflow-hidden;
+    width: var(--cw);
+    height: calc(var(--cw) * 1.4);
+    left: calc(var(--cw) * -0.5);
+    top: calc(var(--cw) * -0.7);
+    border-radius: calc(var(--cw) * 0.1);
+    backface-visibility: hidden;
+    box-shadow: 0 2px 6px rgb(0 0 0 / 0.55);
+  }
+  .naipe-heroe .naipe { --cw: calc(var(--u) * var(--carta-heroe)); }
+  .naipe-giro { transform-style: preserve-3d; perspective: 800px; }
+  .naipe-giro .naipe-dorso { transform: rotateY(180deg); }
+  .naipe-frente { background: linear-gradient(160deg, #fff 55%, #e4e8ec); }
+  .naipe-indice {
+    @apply absolute flex flex-col items-center font-bold;
+    left: 7%;
+    top: 5%;
+    font-size: calc(var(--cw) * 0.48);
+    line-height: 0.92;
+    letter-spacing: -0.05em;
+  }
+  .naipe-palo { font-size: 0.72em; letter-spacing: 0; }
+  .naipe-centro {
+    @apply absolute leading-none;
+    right: 6%;
+    bottom: 3%;
+    font-size: calc(var(--cw) * 0.72);
+  }
+  .naipe-dorso {
+    border: max(1px, calc(var(--cw) * 0.06)) solid #f4f5f6;
+    background:
+      radial-gradient(circle at 50% 50%, #8d0a10 0 18%, transparent 19%),
+      repeating-linear-gradient(45deg, rgb(255 255 255 / 0.17) 0 1px, transparent 1px 4px),
+      repeating-linear-gradient(-45deg, rgb(255 255 255 / 0.17) 0 1px, transparent 1px 4px),
+      #b8121a;
+  }
+
+  /* ───────── Fichas, bote y botón ───────── */
+  .fichas { @apply flex items-end; gap: calc(var(--u) * 0.9); }
+  .fichas-pila {
+    @apply relative;
+    width: calc(var(--u) * 4.6);
+    height: calc(var(--u) * 6);
+  }
+  .ficha {
+    @apply absolute left-0 w-full rounded-[50%];
+    height: calc(var(--u) * 2.9);
+    background:
+      radial-gradient(ellipse at 50% 45%, rgb(255 255 255 / 0.3) 0 28%, transparent 30%),
+      repeating-conic-gradient(from 10deg, #fff 0 20deg, var(--ficha) 20deg 60deg);
+    box-shadow: 0 calc(var(--u) * 0.75) 0 color-mix(in srgb, var(--ficha) 62%, #000), 0 calc(var(--u) * 1) 3px rgb(0 0 0 / 0.5);
+  }
+  .fichas-monto {
+    @apply whitespace-nowrap rounded-full bg-black/60 font-bold tabular-nums text-white;
+    padding: calc(var(--u) * 0.4) calc(var(--u) * 1.3);
+    font-size: max(11px, calc(var(--u) * 2.8));
+  }
+  .bote {
+    @apply whitespace-nowrap rounded-full bg-black/40 font-medium tabular-nums text-white/80;
+    padding: calc(var(--u) * 0.5) calc(var(--u) * 2);
+    font-size: max(12px, calc(var(--u) * 3));
+  }
+  .bote strong { @apply font-bold text-white; }
+  .boton-dealer {
+    @apply flex items-center justify-center rounded-full font-black text-[#1a1d20];
+    width: calc(var(--u) * 4.6);
+    height: calc(var(--u) * 4.6);
+    font-size: calc(var(--u) * 3);
+    background: radial-gradient(circle at 40% 30%, #fff, #cfd5da);
+    box-shadow: 0 calc(var(--u) * 0.5) 0 #8b949b, 0 4px 8px rgb(0 0 0 / 0.5);
+  }
+
+  /* ───────── Botones de acción ───────── */
+  .boton-accion {
+    @apply relative flex min-h-14 flex-1 flex-col items-center justify-center overflow-hidden rounded-lg font-display text-xl font-bold leading-none text-white transition-[transform,filter,opacity] duration-150;
+    @apply focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white;
+    background: linear-gradient(180deg, color-mix(in srgb, var(--tono) 82%, #fff), var(--tono) 45%, color-mix(in srgb, var(--tono) 72%, #000));
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.35), 0 3px 0 color-mix(in srgb, var(--tono) 45%, #000), 0 7px 14px rgb(0 0 0 / 0.5);
+    text-shadow: 0 1px 1px rgb(0 0 0 / 0.45);
+  }
+  .boton-accion:hover:not(:disabled) { filter: brightness(1.12); }
+  .boton-accion:active:not(:disabled) { transform: translateY(2px); }
+  .boton-accion:disabled { opacity: 0.35; filter: saturate(0.3); }
+
+  .hoja {
+    @apply fixed z-50 overflow-y-auto bg-[#0a171e] font-display;
+    inset: auto 0 0 0;
+    max-height: 86dvh;
+    border-radius: 1.1rem 1.1rem 0 0;
+    padding: 1.1rem 1rem calc(1.25rem + env(safe-area-inset-bottom));
+    box-shadow: 0 -12px 50px rgb(0 0 0 / 0.7), inset 0 1px 0 rgb(255 255 255 / 0.12);
+  }
+
+  /* En pantallas anchas la hoja es un lateral y la mesa sigue a la vista. */
+  @media (min-width: 900px) {
+    .hoja {
+      inset: 0 0 0 auto;
+      width: 27rem;
+      max-height: none;
+      border-radius: 0;
+      padding: 1.5rem;
+    }
+    .sala-panel { min-height: 10.25rem; }
+  }
+  /* Celular acostado: el panel pasa al costado para no comerle alto a la mesa. */
+  @media (orientation: landscape) and (max-height: 520px) {
+    .sala-cuerpo { flex-direction: row; }
+    .sala-panel { width: 17rem; margin: 0; min-height: 0; justify-content: center; }
+    .sala-panel .grupo-acciones { flex-direction: column; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .placa-turno { animation: none; box-shadow: 0 0 0 2px #f2c14e; }
   }
 }

@@ -1,12 +1,15 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
 
 const CLAVE = "atr-trainer:cookies";
 
 /** Aviso de cookies de analítica. Solo aparece si GA está configurado. */
 export function AvisoCookies() {
   const [visible, setVisible] = useState(false);
+  // En la sala va arriba: abajo taparía los botones de acción.
+  const enSala = usePathname().startsWith("/entrenar");
 
   useEffect(() => {
     if (!process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID) return;
@@ -29,7 +32,7 @@ export function AvisoCookies() {
 
   if (!visible) return null;
   return (
-    <div role="dialog" aria-label="Cookies" className="fixed inset-x-0 bottom-0 z-50 border-t border-border bg-card p-4 shadow-2xl">
+    <div role="dialog" aria-label="Cookies" className={`fixed inset-x-0 z-40 border-border bg-card p-4 shadow-2xl ${enSala ? "top-0 border-b" : "bottom-0 border-t"}`}>
       <div className="mx-auto flex max-w-md flex-col gap-3 text-sm">
         <p className="text-muted-foreground">
           Usamos cookies de analítica para entender cómo se usa el trainer y mejorarlo. No usamos cookies publicitarias.

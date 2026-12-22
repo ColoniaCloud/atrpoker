@@ -1,17 +1,21 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Unbounded } from "next/font/google";
-import { PieResponsable } from "@trainer/components/PieResponsable";
+import { Inter } from "next/font/google";
+import localFont from "next/font/local";
 import { Proveedores } from "@trainer/components/Proveedores";
-import { BarraSuperior } from "@trainer/components/cuenta/BarraSuperior";
 import { GoogleAnalytics } from "@trainer/components/analitica/GoogleAnalytics";
 import { AvisoCookies } from "@trainer/components/analitica/AvisoCookies";
 import "./globals.css";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
-const unbounded = Unbounded({
-  subsets: ["latin"],
-  weight: ["700", "900"],
-  variable: "--font-unbounded",
+// Incluida en el repo para que la publicación no dependa de descargarla de Google.
+const robotoCondensed = localFont({
+  src: [
+    { path: "./fonts/roboto-condensed-latin-500-normal.woff2", weight: "500", style: "normal" },
+    { path: "./fonts/roboto-condensed-latin-700-normal.woff2", weight: "700", style: "normal" },
+    { path: "./fonts/roboto-condensed-latin-900-normal.woff2", weight: "900", style: "normal" },
+    { path: "./fonts/roboto-condensed-latin-900-italic.woff2", weight: "900", style: "italic" },
+  ],
+  variable: "--font-roboto-condensed",
   display: "swap",
 });
 
@@ -30,18 +34,15 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
+  viewportFit: "cover",
   themeColor: "#020d14",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="es" className={`${inter.variable} ${unbounded.variable}`}>
+    <html lang="es" className={`${inter.variable} ${robotoCondensed.variable}`}>
       <body className="flex min-h-dvh flex-col">
-        <Proveedores>
-          <BarraSuperior />
-          <main className="mx-auto w-full max-w-md flex-1 px-4 py-5">{children}</main>
-        </Proveedores>
-        <PieResponsable />
+        <Proveedores>{children}</Proveedores>
         <AvisoCookies />
         <GoogleAnalytics />
       </body>

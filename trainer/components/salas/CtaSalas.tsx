@@ -7,14 +7,14 @@ type Props = { salas: SalaCTA[]; ubicacion: UbicacionCTA; titulo: string; texto?
 export function CtaSalas({ salas, ubicacion, titulo, texto, max = 3 }: Props) {
   if (salas.length === 0) return null;
   return (
-    <section className="space-y-3 rounded-xl border border-border bg-card p-4" aria-labelledby={`cta-${ubicacion}`}>
+    <section className="space-y-3 border-t border-border pt-6" aria-labelledby={`cta-${ubicacion}`}>
       <div className="space-y-1">
-        <h2 id={`cta-${ubicacion}`} className="text-base">
+        <h2 id={`cta-${ubicacion}`} className="text-xl">
           {titulo}
         </h2>
         {texto && <p className="text-sm text-muted-foreground">{texto}</p>}
       </div>
-      <div className="space-y-2">
+      <div className="grid gap-x-8 divide-y divide-border sm:grid-cols-3 sm:divide-y-0">
         {salas.slice(0, max).map((s) => (
           <TarjetaSala key={s.slug} sala={s} ubicacion={ubicacion} />
         ))}

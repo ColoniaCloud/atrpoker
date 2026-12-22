@@ -2,13 +2,13 @@
 import type { Accion } from "../rangos/tipos";
 
 export const COLOR_ACCION: Record<Accion, string> = {
-  fold: "#334155",
-  limp: "#0ea5e9",
-  call: "#22c55e",
-  raise: "#e11d48",
-  "3bet": "#e11d48",
-  "4bet": "#be123c",
-  squeeze: "#e11d48",
+  fold: "#3d4c55",
+  limp: "#1d7fc4",
+  call: "#148a45",
+  raise: "#cf1720",
+  "3bet": "#cf1720",
+  "4bet": "#b01119",
+  squeeze: "#cf1720",
 };
 
 export const ETIQUETA_ACCION: Record<Accion, string> = {

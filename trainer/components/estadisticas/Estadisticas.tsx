@@ -48,9 +48,9 @@ function Barra({ etiqueta, conteo }: { etiqueta: string; conteo?: Conteo }) {
 
 function Tarjeta({ titulo, valor }: { titulo: string; valor: string }) {
   return (
-    <div className="rounded-xl border border-border bg-card p-3 text-center">
-      <p className="text-[11px] uppercase tracking-wide text-muted-foreground">{titulo}</p>
-      <p className="font-display text-xl font-bold tabular-nums">{valor}</p>
+    <div className="text-center">
+      <p className="text-sm text-muted-foreground">{titulo}</p>
+      <p className="font-display text-4xl font-bold tabular-nums">{valor}</p>
     </div>
   );
 }
@@ -78,10 +78,10 @@ export function Estadisticas({ niveles, salas }: { niveles: Nivel[]; salas: Sala
         <Link href="/" className="text-sm text-muted-foreground hover:text-foreground">
           ← Inicio
         </Link>
-        <h1 className="text-lg">Tus estadísticas</h1>
+        <h1 className="text-2xl">Tus estadísticas</h1>
       </div>
 
-      <div className="grid grid-cols-2 gap-1 rounded-xl bg-secondary p-1" role="tablist" aria-label="Nivel">
+      <div className="mx-auto grid max-w-md grid-cols-2 gap-1 rounded-xl bg-secondary p-1" role="tablist" aria-label="Nivel">
         {niveles.map((n) => (
           <button
             key={n.id}
@@ -97,7 +97,7 @@ export function Estadisticas({ niveles, salas }: { niveles: Nivel[]; salas: Sala
       </div>
 
       {resumen.total.manos === 0 ? (
-        <div className="space-y-3 rounded-xl border border-border bg-card p-6 text-center">
+        <div className="space-y-3 py-10 text-center">
           <p className="text-sm text-muted-foreground">Todavía no jugaste manos en {datosNivel.nombre}.</p>
           <Link
             href={`/entrenar/${nivel}`}
@@ -114,9 +114,10 @@ export function Estadisticas({ niveles, salas }: { niveles: Nivel[]; salas: Sala
             <Tarjeta titulo="Mejor racha" valor={String(resumen.mejorRacha)} />
           </div>
 
-          <section className="space-y-3 rounded-xl border border-border bg-card p-4">
+          <div className="space-y-6 lg:columns-2 lg:gap-12 [&>section]:break-inside-avoid">
+          <section className="space-y-3 border-t border-border pt-5">
             <div className="flex items-baseline justify-between">
-              <h2 className="text-base">Repaso de errores</h2>
+              <h2 className="text-xl">Repaso de errores</h2>
               <span className="text-sm text-muted-foreground">{pendientes.length} pendientes</span>
             </div>
             {pendientes.length === 0 ? (
@@ -156,8 +157,8 @@ export function Estadisticas({ niveles, salas }: { niveles: Nivel[]; salas: Sala
           </section>
 
           {dificiles.length > 0 && (
-            <section className="space-y-3 rounded-xl border border-border bg-card p-4">
-              <h2 className="text-base">Donde más fallás</h2>
+            <section className="space-y-3 border-t border-border pt-5">
+              <h2 className="text-xl">Donde más fallás</h2>
               <ul className="space-y-3">
                 {dificiles
                   .filter((d) => spotPorId.has(d.spotId))
@@ -169,8 +170,8 @@ export function Estadisticas({ niveles, salas }: { niveles: Nivel[]; salas: Sala
             </section>
           )}
 
-          <section className="space-y-3 rounded-xl border border-border bg-card p-4">
-            <h2 className="text-base">Por tipo de situación</h2>
+          <section className="space-y-3 border-t border-border pt-5">
+            <h2 className="text-xl">Por tipo de situación</h2>
             <ul className="space-y-3">
               {(Object.keys(NOMBRE_TIPO) as TipoSpot[])
                 .filter((t) => datosNivel.rangos.spots.some((s) => s.tipo === t))
@@ -180,8 +181,8 @@ export function Estadisticas({ niveles, salas }: { niveles: Nivel[]; salas: Sala
             </ul>
           </section>
 
-          <section className="space-y-3 rounded-xl border border-border bg-card p-4">
-            <h2 className="text-base">Por tu posición</h2>
+          <section className="space-y-3 border-t border-border pt-5">
+            <h2 className="text-xl">Por tu posición</h2>
             <ul className="space-y-3">
               {POSICIONES.map((pos) => (
                 <Barra key={pos} etiqueta={pos} conteo={resumen.porPosicion.get(pos)} />
@@ -189,9 +190,11 @@ export function Estadisticas({ niveles, salas }: { niveles: Nivel[]; salas: Sala
             </ul>
           </section>
 
+          </div>
+
           <Link
             href={`/entrenar/${nivel}`}
-            className="flex min-h-12 items-center justify-center rounded-xl bg-primary font-bold text-primary-foreground"
+            className="mx-auto flex max-w-md min-h-12 items-center justify-center rounded-xl bg-primary font-bold text-primary-foreground"
           >
             Seguir practicando
           </Link>

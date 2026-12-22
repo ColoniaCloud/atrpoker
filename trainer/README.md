@@ -32,6 +32,16 @@ trainer/
 └── scripts/verificar-rangos.ts
 ```
 
+## Sala (interfaz de juego)
+
+`/entrenar/[nivel]` ocupa toda la pantalla y no usa el marco de `app/(sitio)`.
+
+- `components/sala/MesaPoker.tsx`: mesa, asientos, cartas, fichas y animaciones (librería `motion`).
+- `components/sala/geometria.ts`: dónde va cada elemento, en vertical (celular) y horizontal (PC).
+- `lib/entrenador/guion.ts`: qué hace cada rival antes del turno del jugador y los tamaños de
+  apuesta. Son ilustrativos: la corrección usa solo los rangos.
+- `components/marca/Logo.tsx`: logo en Roboto Condensed Black itálica (fuente en `app/fonts`).
+
 ## Rangos
 
 - **Mid-Stakes**: tablas de ATR v2.2 (marzo de 2023), `estado: a confirmar` hasta que las

@@ -14,6 +14,7 @@ const config: Config = {
         secondary: { DEFAULT: "hsl(var(--secondary))", foreground: "hsl(var(--secondary-foreground))" },
         muted: { DEFAULT: "hsl(var(--muted))", foreground: "hsl(var(--muted-foreground))" },
         destructive: { DEFAULT: "hsl(var(--destructive))", foreground: "hsl(var(--destructive-foreground))" },
+        marca: "hsl(var(--marca))",
         warning: "hsl(var(--warning))",
         border: "hsl(var(--border))",
         ring: "hsl(var(--ring))",
@@ -25,7 +26,7 @@ const config: Config = {
       },
       fontFamily: {
         sans: ["var(--font-inter)", "system-ui", "sans-serif"],
-        display: ["var(--font-unbounded)", "system-ui", "sans-serif"],
+        display: ["var(--font-roboto-condensed)", "system-ui", "sans-serif"],
       },
     },
   },

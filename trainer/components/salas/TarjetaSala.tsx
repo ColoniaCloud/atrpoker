@@ -14,7 +14,7 @@ export function TarjetaSala({ sala, ubicacion, nivel, compacta = false }: Props)
       target="_blank"
       rel="noopener noreferrer sponsored"
       onClick={() => registrarEvento({ nombre: "trainer_cta_sala", sala: sala.slug, ubicacion, nivel })}
-      className="flex items-center gap-3 rounded-xl border border-border bg-secondary/60 p-3 transition-colors hover:border-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring"
+      className="flex items-center gap-3 rounded-lg py-2.5 transition-colors hover:bg-white/5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring"
     >
       <span className="flex h-12 w-20 shrink-0 items-center justify-center rounded-lg bg-background p-1.5">
         {sala.logo ? (

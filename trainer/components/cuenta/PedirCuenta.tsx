@@ -4,11 +4,8 @@ import Link from "next/link";
 export function PedirCuenta({ manos, volverA }: { manos: number; volverA: string }) {
   const cb = encodeURIComponent(volverA);
   return (
-    <div className="space-y-3 rounded-xl border border-primary/40 bg-primary/10 p-5 text-center" role="dialog" aria-labelledby="pedir-cuenta-titulo">
-      <p className="text-3xl" aria-hidden>
-        🎉
-      </p>
-      <h2 id="pedir-cuenta-titulo" className="text-lg">
+    <div className="space-y-3 text-center" role="dialog" aria-labelledby="pedir-cuenta-titulo">
+      <h2 id="pedir-cuenta-titulo" className="text-2xl">
         ¡Ya jugaste {manos} manos!
       </h2>
       <p className="text-sm text-muted-foreground">

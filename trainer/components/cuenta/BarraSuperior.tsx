@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { signOut, useSession } from "next-auth/react";
+import { Logo } from "@trainer/components/marca/Logo";
 import { useProgreso } from "@trainer/components/ProgresoProvider";
 
 const TEXTO_SYNC = {
@@ -18,9 +19,10 @@ export function BarraSuperior() {
 
   return (
     <header className="border-b border-border">
-      <div className="mx-auto flex h-12 max-w-md items-center justify-between gap-3 px-4 text-sm">
-        <Link href="/" className="font-display font-bold">
-          ATR <span className="text-primary">Trainer</span>
+      <div className="mx-auto flex h-14 max-w-5xl items-center justify-between gap-3 px-4 lg:px-8 text-sm">
+        <Link href="/" className="inline-flex items-baseline gap-2 font-display">
+          <Logo className="text-xl" />
+          <span className="font-medium text-muted-foreground">Trainer</span>
         </Link>
         {status === "authenticated" ? (
           <div className="flex min-w-0 items-center gap-3">
