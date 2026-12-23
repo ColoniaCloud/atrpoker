@@ -19,14 +19,14 @@ const STEPS = [
   {
     num: "02",
     title: "Elegí la situación correcta",
-    body: "Cada tabla cubre una situación distinta: apertura (RFI), respuesta a un raise (vs RFI), respuesta a un 3-bet, y así. Nunca uses la tabla de aperturas para decidir si llamar un 3-bet; son rangos independientes.",
-    tip: "Las siglas más comunes: RFI (Raise First In), 3B (3-Bet), CC (Cold Call), SQ (Squeeze).",
+    body: "Elegí en el visor el botón de tu situación: los botones OR para abrir el bote y responder a un 3-bet (y, dentro de cada posición, para hacer 3-bet), DEF. BB para defender la ciega grande y SQZ para hacer squeeze. No uses la tabla de una situación para decidir en otra: son rangos independientes.",
+    tip: "Si tu situación no aparece entre los botones, las tablas no la cubren.",
   },
   {
     num: "03",
     title: "Leé el código de color de cada mano",
-    body: "Las manos se muestran en una grilla 13×13. Los colores indican la acción recomendada: verde = abrir/apostar, azul = llamar, rojo = fold, y tonos intermedios = frecuencia mixta (jugás esa mano un porcentaje del tiempo).",
-    tip: "Las frecuencias mixtas existen para mantenerte imbalanceado y difícil de leer para tus rivales.",
+    body: "Las manos se muestran en una grilla 13×13. En la diagonal están las parejas, por encima las manos del mismo palo (suited) y por debajo las de distinto palo (offsuit). El color indica qué hacer y cambia según el tipo de tabla. Una celda en blanco significa que esa mano no se juega de esa forma.",
+    tip: "Mirá siempre la leyenda que aparece junto a la tabla: el mismo color no significa lo mismo en todas.",
   },
   {
     num: "04",
@@ -36,8 +36,47 @@ const STEPS = [
   },
 ];
 
+const LEGENDS = [
+  {
+    title: "Abrir el bote y responder a un 3-bet",
+    note: "Todas las manos pintadas se abren. El color dice qué hacer si te hacen 3-bet.",
+    items: [
+      { color: "bg-red-500", label: "4-bet y pagar el all-in" },
+      { color: "bg-green-500", label: "4-bet y foldear ante el all-in" },
+      { color: "bg-yellow-400", label: "Pagar el 3-bet" },
+      { color: "bg-blue-500", label: "Foldear ante el 3-bet" },
+      { color: "bg-zinc-400", label: "Apertura marginal (solo mid stakes)" },
+    ],
+  },
+  {
+    title: "Hacer 3-bet",
+    note: "El color dice qué hacer si te responden con 4-bet.",
+    items: [
+      { color: "bg-red-500", label: "3-bet y 5-bet all-in" },
+      { color: "bg-yellow-400", label: "3-bet y pagar el 4-bet" },
+      { color: "bg-blue-500", label: "3-bet y foldear ante el 4-bet" },
+    ],
+  },
+  {
+    title: "Defender la ciega grande",
+    note: "Ante una apertura rival.",
+    items: [
+      { color: "bg-red-500", label: "3-bet y 5-bet all-in" },
+      { color: "bg-yellow-400", label: "3-bet y pagar el 4-bet" },
+      { color: "bg-green-500", label: "3-bet y foldear ante el 4-bet" },
+      { color: "bg-blue-500", label: "Pagar la apertura" },
+    ],
+  },
+  {
+    title: "Squeeze",
+    note: "Resubida cuando ya hubo una apertura y al menos un call.",
+    items: [{ color: "bg-red-500", label: "Hacer squeeze" }],
+  },
+];
+
 const GLOSS = [
-  { term: "RFI",    def: "Raise First In — apertura de bote sin raises previos." },
+  { term: "OR",     def: "Open Raise — apertura de bote sin subidas previas." },
+  { term: "SQZ",    def: "Squeeze — resubida tras una apertura y uno o más calls." },
   { term: "3-Bet",  def: "Segunda subida en una misma calle." },
   { term: "4-Bet",  def: "Tercera subida. Rango muy polarizado: value o bluff." },
   { term: "BTN",    def: "Button — posición más tardía y más poderosa." },
@@ -120,6 +159,27 @@ export default function ComoUsarPage() {
             </div>
           </div>
         ))}
+      </div>
+
+      {/* ── Leyendas de color ────────────────────────────────── */}
+      <div className="mb-16">
+        <h2 className="mb-6 text-2xl font-bold text-foreground">Qué significa cada color</h2>
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          {LEGENDS.map((legend) => (
+            <div key={legend.title} className="rounded-xl border border-border bg-card p-5">
+              <h3 className="mb-1 font-bold text-foreground">{legend.title}</h3>
+              <p className="mb-4 text-sm text-muted-foreground leading-relaxed">{legend.note}</p>
+              <ul className="space-y-2">
+                {legend.items.map((item) => (
+                  <li key={item.label} className="flex items-center gap-3 text-sm text-foreground">
+                    <span className={`h-4 w-4 shrink-0 rounded ${item.color}`} aria-hidden />
+                    {item.label}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
       </div>
 
       {/* ── Glosario ─────────────────────────────────────────── */}
