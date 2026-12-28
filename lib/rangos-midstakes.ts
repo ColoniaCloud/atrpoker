@@ -227,7 +227,8 @@ export const SPOTS_MID: Spot[] = [
       "yellow": "AA AQs AJs ATs A5s KQs KJs KTs AQo QJs JTs TT T9s 99 88 77 76s 66 65s",
       "red": "AKs AKo KK QQ JJ",
       "blue": "A9s A8s A4s A3s K9s KQo QTs Q9s AJo J9s ATo 98s 87s"
-    }
+    },
+    "unknown": "A2s K2s Q2s J2s T2s 92s 82s 72s 62s A5o K5o Q5o J5o T5o 95o 85o 75o 65o 55 54s 53s 52s A4o K4o Q4o J4o T4o 94o 84o 74o 64o 54o 44 43s 42s A3o K3o Q3o J3o T3o 93o 83o 73o 63o 53o 43o 33 32s A2o K2o Q2o J2o T2o 92o 82o 72o 62o 52o 42o 32o 22"
   },
   {
     "id": "3b-sb-utg",

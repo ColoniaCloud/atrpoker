@@ -70,6 +70,10 @@ const percent = (hands: string[]) =>
 
 const handsOf = (spot: Spot, action: Action) => spot.groups[action]?.split(" ") ?? [];
 
+const isUnknown = (spot: Spot, hand: string) => spot.unknown?.split(" ").includes(hand) ?? false;
+
+const UNKNOWN_CELL = "border border-dashed border-muted-foreground/50 text-muted-foreground/70";
+
 const actionOf = (spot: Spot, hand: string) => ACTIONS.find((action) => handsOf(spot, action).includes(hand));
 
 // Acepta "kjs", "KJ s", "JKs" o "10 9o" y devuelve las celdas que coinciden.
@@ -108,6 +112,7 @@ export function RangeViewer({ spots }: { spots: Spot[] }) {
   const describe = (hand: string) => {
     const action = actionOf(spot, hand);
     if (action) return ACTION_LABELS[spot.kind][action];
+    if (isUnknown(spot, hand)) return "Sin dato: la tabla original no muestra esta mano";
     return spot.kind === "squeeze" ? "No hacer squeeze" : "Fold";
   };
 
@@ -223,7 +228,7 @@ export function RangeViewer({ spots }: { spots: Spot[] }) {
                     setPicked(hand);
                   }}
                   className={`aspect-square rounded-sm text-[9px] font-semibold leading-none sm:text-xs ${
-                    action ? CELL[action] : "bg-secondary/60 text-muted-foreground"
+                    action ? CELL[action] : isUnknown(spot, hand) ? UNKNOWN_CELL : "bg-secondary/60 text-muted-foreground"
                   } ${highlighted ? "relative z-raised ring-2 ring-white" : found.length ? "opacity-30" : ""}`}
                 >
                   {hand}
@@ -241,6 +246,12 @@ export function RangeViewer({ spots }: { spots: Spot[] }) {
               <span className="ml-auto tabular-nums text-muted-foreground">{percent(handsOf(spot, action))} %</span>
             </li>
           ))}
+          {spot.unknown && (
+            <li className="flex items-center gap-2">
+              <span className={`h-3 w-3 shrink-0 rounded-sm ${UNKNOWN_CELL}`} />
+              <span className="text-foreground/80">Sin dato: la tabla original está incompleta</span>
+            </li>
+          )}
           <li className="flex justify-between border-t border-border pt-2 font-semibold text-foreground">
             <span>Total de manos que se juegan</span>
             <span className="tabular-nums">{percent(played)} %</span>

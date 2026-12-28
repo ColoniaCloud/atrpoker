@@ -9,6 +9,8 @@ export interface Spot {
   villains: Seat[];
   label: string;
   variant?: string;
-  /** Manos por color, separadas por espacios. Lo que no figura es fold. */
+  /** Manos por color, separadas por espacios. Lo que no figura es fold, salvo que esté en `unknown`. */
   groups: Partial<Record<Action, string>>;
+  /** Manos que la tabla original no muestra (está recortada). */
+  unknown?: string;
 }
