@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
-import { IframePlayer } from "@/components/IframePlayer";
+import { RangeViewer } from "@/components/RangeViewer";
+import { SPOTS_MICRO } from "@/lib/rangos-microlimites";
 
 export const metadata: Metadata = {
   title: "Tablas PreFlop · Microlímites",
@@ -37,13 +38,13 @@ export default function MicrolimitesPage() {
         </p>
       </div>
 
-      <IframePlayer
-        src="https://itch.io/embed-upload/10200969?color=f4f4f4"
-        title="Tablas PreFlop Microlímites"
-        height={700}
-        linkTo="/tablas/mid-stakes"
-        linkLabel="Ver tabla Mid-Stakes"
-      />
+      <RangeViewer spots={SPOTS_MICRO} />
+
+      <div className="mt-10 text-center">
+        <Link href="/tablas/mid-stakes" className="text-sm font-medium text-primary hover:underline">
+          Ver tabla Mid-Stakes →
+        </Link>
+      </div>
     </div>
   );
 }
