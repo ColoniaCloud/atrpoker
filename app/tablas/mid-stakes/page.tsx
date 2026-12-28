@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
-import { IframePlayer } from "@/components/IframePlayer";
+import { RangeViewer } from "@/components/RangeViewer";
+import { SPOTS_MID } from "@/lib/rangos-midstakes";
 
 export const metadata: Metadata = {
   title: "Tablas PreFlop · Mid-Stakes",
@@ -38,13 +39,13 @@ export default function MidStakesPage() {
         </p>
       </div>
 
-      <IframePlayer
-        src="https://itch.io/embed-upload/8676062?color=333333"
-        title="Tablas PreFlop Mid-Stakes"
-        height={700}
-        linkTo="/tablas/microlimites"
-        linkLabel="Ver tabla Microlímites"
-      />
+      <RangeViewer spots={SPOTS_MID} />
+
+      <div className="mt-10 text-center">
+        <Link href="/tablas/microlimites" className="text-sm font-medium text-primary hover:underline">
+          Ver tabla Microlímites →
+        </Link>
+      </div>
     </div>
   );
 }

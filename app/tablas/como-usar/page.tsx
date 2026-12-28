@@ -19,7 +19,7 @@ const STEPS = [
   {
     num: "02",
     title: "Elegí la situación correcta",
-    body: "Elegí en el visor el botón de tu situación: los botones OR para abrir el bote y responder a un 3-bet (y, dentro de cada posición, para hacer 3-bet), DEF. BB para defender la ciega grande y SQZ para hacer squeeze. No uses la tabla de una situación para decidir en otra: son rangos independientes.",
+    body: "Elegí primero el tipo de jugada en el visor: Abrir (abrir el bote y responder a un 3-bet), 3-bet, Defender BB o Squeeze. Después elegí tu posición en la mesa o el botón de la situación. No uses la tabla de una situación para decidir en otra: son rangos independientes.",
     tip: "Si tu situación no aparece entre los botones, las tablas no la cubren.",
   },
   {
