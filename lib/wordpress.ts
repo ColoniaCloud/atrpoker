@@ -226,6 +226,18 @@ export async function getBlogCategoryIds(): Promise<number[]> {
 
 // ─── Salas (Custom Post Type) ────────────────────────────────────────────────
 
+// Salas cuyo código de afiliado no se publica: se solicita por WhatsApp.
+const SALAS_CODIGO_POR_WHATSAPP = new Set(["coin-poker"]);
+
+// Quita el código en el origen para que tampoco viaje en el HTML de la página.
+function ocultarCodigoAfiliado(sala: WPSala): WPSala {
+  if (!SALAS_CODIGO_POR_WHATSAPP.has(sala.slug)) return sala;
+  return {
+    ...sala,
+    acf: { ...sala.acf, codigo_de_afiliado: undefined, solicitar_codigo: true },
+  };
+}
+
 export async function getSalas({
   page = 1,
   perPage = 12,
@@ -297,7 +309,7 @@ export async function getSalas({
         }
       }
 
-      return updated;
+      return ocultarCodigoAfiliado(updated);
     })
   );
 
@@ -346,7 +358,7 @@ export async function getSalaBySlug(slug: string): Promise<WPSala | null> {
         };
       }
 
-      return sala;
+      return ocultarCodigoAfiliado(sala);
     } catch {
       continue;
     }

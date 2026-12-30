@@ -6,6 +6,7 @@ import Image from "next/image";
 import { X, ExternalLink, HelpCircle, Gem, Globe } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { CopyButton } from "@/components/CopyButton";
+import { SolicitarCodigoLink } from "@/components/SolicitarCodigoLink";
 
 interface LogoObject {
   url: string;
@@ -20,6 +21,8 @@ interface SalaJugaModalProps {
   instrucciones?: string;
   linkAfiliado?: string;
   codigoAfiliado?: string;
+  /** Muestra "Solicitar código" (WhatsApp) en lugar del código de afiliado. */
+  solicitarCodigo?: boolean;
   codigoBonificacion?: string;
   web?: string;
   /**
@@ -37,6 +40,7 @@ export function SalaJugaModal({
   instrucciones,
   linkAfiliado,
   codigoAfiliado,
+  solicitarCodigo,
   codigoBonificacion,
   web,
   renderTrigger,
@@ -153,8 +157,11 @@ export function SalaJugaModal({
           )}
 
           {/* Botones copiar códigos */}
-          {(codigoAfiliado || codigoBonificacion) && (
+          {(codigoAfiliado || solicitarCodigo || codigoBonificacion) && (
             <div className="mt-3 flex flex-col sm:flex-row gap-3">
+              {solicitarCodigo && (
+                <SolicitarCodigoLink salaName={salaName} className="flex-1" />
+              )}
               {codigoAfiliado && (
                 <CopyButton
                   value={codigoAfiliado}

@@ -13,6 +13,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { SalaJugaModal } from "@/components/SalaJugaModal";
 import { CopyButton } from "@/components/CopyButton";
+import { SolicitarCodigoLink } from "@/components/SolicitarCodigoLink";
 import {
   getSalaBySlug,
   getSalaSlugs,
@@ -337,6 +338,7 @@ export default async function SalaPage({ params }: PageProps) {
               instrucciones={acf?.instrucciones}
               linkAfiliado={acf?.link_de_afiliado}
               codigoAfiliado={acf?.codigo_de_afiliado}
+              solicitarCodigo={acf?.solicitar_codigo}
               codigoBonificacion={acf?.codigo_de_bonificacion}
               web={acf?.web}
             />
@@ -429,8 +431,11 @@ export default async function SalaPage({ params }: PageProps) {
             )}
 
             {/* ── Botones de copiar códigos ── */}
-            {(acf?.codigo_de_afiliado || acf?.codigo_de_bonificacion) && (
+            {(acf?.codigo_de_afiliado || acf?.solicitar_codigo || acf?.codigo_de_bonificacion) && (
               <div className="mt-4 flex flex-col sm:flex-row gap-3">
+                {acf.solicitar_codigo && (
+                  <SolicitarCodigoLink salaName={salaNamePlain} className="flex-1 py-4 text-base" />
+                )}
                 {acf.codigo_de_afiliado && (
                   <CopyButton
                     value={acf.codigo_de_afiliado}

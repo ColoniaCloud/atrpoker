@@ -153,6 +153,7 @@ export function SalaCard({ sala, index = 0, featured = false }: SalaCardProps) {
           instrucciones={acf?.instrucciones}
           linkAfiliado={acf?.link_de_afiliado}
           codigoAfiliado={acf?.codigo_de_afiliado}
+          solicitarCodigo={acf?.solicitar_codigo}
           codigoBonificacion={acf?.codigo_de_bonificacion}
           web={acf?.web}
           renderTrigger={(onClick) => (
