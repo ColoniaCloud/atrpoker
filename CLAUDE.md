@@ -97,7 +97,7 @@ getPostBySlug(slug)
 getPostSlugs()
 getCategories()
 getCategoryBySlug(slug)
-getMedia(id)                       // Resuelve ID de media a objeto
+getMediaByIds(ids)                 // Resuelve varios IDs de media con un solo pedido
 ```
 
 - Prueba endpoints `sala` antes que `salas` (el CPT es singular)
