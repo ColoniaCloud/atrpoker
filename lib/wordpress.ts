@@ -1,6 +1,7 @@
 import type {
   WPPost,
   WPSala,
+  SalaACF,
   WPCoach,
   WPCategory,
   WPMedia,
@@ -27,12 +28,39 @@ function wpAuthHeader(): Record<string, string> {
   return { Authorization: `Basic ${token}` };
 }
 
-async function wpFetch<T>(
-  path: string,
-  options?: RequestInit & { next?: { revalidate?: number; tags?: string[] } }
-): Promise<T> {
+type WPReadInit = RequestInit & {
+  next?: { revalidate?: number; tags?: string[] };
+};
+
+// Durante `next build` se piden decenas de páginas seguidas a WordPress y el
+// hosting puede contestar 429/5xx por saturación. Reintentamos con espera para
+// no publicar páginas sin datos. En runtime no se reintenta: ISR ya sirve la
+// versión anterior y no queremos demorar la respuesta.
+const BUILD_RETRY_DELAYS_MS =
+  process.env.NEXT_PHASE === "phase-production-build" ? [1000, 3000, 8000] : [];
+
+/** GET a WordPress. Los reintentos llevan `signal` porque React deduplica los
+ *  fetch idénticos de un mismo render y devolvería la respuesta fallida. */
+async function wpRead(url: string, init?: WPReadInit): Promise<Response> {
+  for (let attempt = 0; ; attempt++) {
+    const delay = BUILD_RETRY_DELAYS_MS[attempt];
+    try {
+      const res = await fetch(
+        url,
+        attempt === 0 ? init : { ...init, signal: AbortSignal.timeout(30_000) }
+      );
+      const saturated = res.status === 429 || res.status >= 500;
+      if (!saturated || delay === undefined) return res;
+    } catch (err) {
+      if (delay === undefined) throw err;
+    }
+    await new Promise((resolve) => setTimeout(resolve, delay));
+  }
+}
+
+async function wpFetch<T>(path: string, options?: WPReadInit): Promise<T> {
   const url = path.startsWith("http") ? path : `${API_BASE}${path}`;
-  const res = await fetch(url, {
+  const res = await wpRead(url, {
     headers: { "Content-Type": "application/json", ...wpAuthHeader() },
     ...options,
   });
@@ -85,7 +113,7 @@ export async function getPosts({
   const fullUrl = `${API_BASE}${url}`;
 
   try {
-    const res = await fetch(fullUrl, {
+    const res = await wpRead(fullUrl, {
       headers: { "Content-Type": "application/json" },
       next: { revalidate: 300, tags: ["posts"] },
     });
@@ -226,6 +254,39 @@ export async function getBlogCategoryIds(): Promise<number[]> {
 
 // ─── Salas (Custom Post Type) ────────────────────────────────────────────────
 
+type ACFImage = SalaACF["logo_entero"];
+
+const isMediaId = (image: ACFImage): image is number =>
+  typeof image === "number" && image > 0;
+
+const salaImageIds = (sala: WPSala): number[] =>
+  [sala.acf?.logo_entero, sala.acf?.icono_de_la_sala].filter(isMediaId);
+
+/** Reemplaza los IDs de logo/ícono por su objeto; si no hay media, deja el ID. */
+function withSalaImages(sala: WPSala, media: Map<number, WPMedia>): WPSala {
+  if (salaImageIds(sala).length === 0) return sala;
+
+  const resolve = (image: ACFImage): ACFImage => {
+    const found = isMediaId(image) ? media.get(image) : undefined;
+    if (!found) return image;
+    return {
+      url: found.source_url,
+      alt: found.alt_text,
+      width: found.media_details?.width,
+      height: found.media_details?.height,
+    };
+  };
+
+  return {
+    ...sala,
+    acf: {
+      ...sala.acf,
+      logo_entero: resolve(sala.acf.logo_entero),
+      icono_de_la_sala: resolve(sala.acf.icono_de_la_sala),
+    },
+  };
+}
+
 export async function getSalas({
   page = 1,
   perPage = 12,
@@ -245,7 +306,7 @@ export async function getSalas({
   let res: Response | null = null;
 
   for (const slug of slugsToTry) {
-    const attempt = await fetch(`${WP_URL}/wp-json/wp/v2/${slug}?${params}`, {
+    const attempt = await wpRead(`${WP_URL}/wp-json/wp/v2/${slug}?${params}`, {
       headers: { "Content-Type": "application/json" },
       next: { revalidate: 3600, tags: ["salas"] },
     });
@@ -264,42 +325,9 @@ export async function getSalas({
   const total = Number(res.headers.get("X-WP-Total") ?? 0);
   const totalPages = Number(res.headers.get("X-WP-TotalPages") ?? 1);
 
-  // Resolvemos IDs de imágenes ACF a objetos de media en paralelo.
-  const items = await Promise.all(
-    rawItems.map(async (sala) => {
-      let updated = sala;
-
-      const logo = sala.acf?.logo_entero;
-      if (typeof logo === "number" && logo > 0) {
-        const media = await getMedia(logo);
-        if (media) {
-          updated = {
-            ...updated,
-            acf: {
-              ...updated.acf,
-              logo_entero: { url: media.source_url, alt: media.alt_text, width: media.media_details?.width, height: media.media_details?.height },
-            },
-          };
-        }
-      }
-
-      const icono = sala.acf?.icono_de_la_sala;
-      if (typeof icono === "number" && icono > 0) {
-        const media = await getMedia(icono);
-        if (media) {
-          updated = {
-            ...updated,
-            acf: {
-              ...updated.acf,
-              icono_de_la_sala: { url: media.source_url, alt: media.alt_text, width: media.media_details?.width, height: media.media_details?.height },
-            },
-          };
-        }
-      }
-
-      return updated;
-    })
-  );
+  // Resolvemos los IDs de imágenes ACF de todas las salas con un solo pedido.
+  const media = await getMediaByIds(rawItems.flatMap(salaImageIds));
+  const items = rawItems.map((sala) => withSalaImages(sala, media));
 
   return { items, total, totalPages, page, perPage };
 }
@@ -307,7 +335,7 @@ export async function getSalas({
 export async function getSalaBySlug(slug: string): Promise<WPSala | null> {
   for (const cptSlug of ["sala", "salas"]) {
     try {
-      const res = await fetch(
+      const res = await wpRead(
         `${WP_URL}/wp-json/wp/v2/${cptSlug}?slug=${encodeURIComponent(slug)}&_embed=1&status=publish`,
         { next: { revalidate: 3600, tags: [`sala-${slug}`] } }
       );
@@ -315,38 +343,8 @@ export async function getSalaBySlug(slug: string): Promise<WPSala | null> {
       const data = (await res.json()) as WPSala[];
       if (data.length === 0) continue;
 
-      let sala = data[0];
-
-      // Resolve image IDs → media objects in parallel
-      const logo = sala.acf?.logo_entero;
-      const icono = sala.acf?.icono_de_la_sala;
-
-      const [logoMedia, iconoMedia] = await Promise.all([
-        typeof logo === "number" && logo > 0 ? getMedia(logo) : null,
-        typeof icono === "number" && icono > 0 ? getMedia(icono) : null,
-      ]);
-
-      if (logoMedia) {
-        sala = {
-          ...sala,
-          acf: {
-            ...sala.acf,
-            logo_entero: { url: logoMedia.source_url, alt: logoMedia.alt_text, width: logoMedia.media_details?.width, height: logoMedia.media_details?.height },
-          },
-        };
-      }
-
-      if (iconoMedia) {
-        sala = {
-          ...sala,
-          acf: {
-            ...sala.acf,
-            icono_de_la_sala: { url: iconoMedia.source_url, alt: iconoMedia.alt_text, width: iconoMedia.media_details?.width, height: iconoMedia.media_details?.height },
-          },
-        };
-      }
-
-      return sala;
+      const sala = data[0];
+      return withSalaImages(sala, await getMediaByIds(salaImageIds(sala)));
     } catch {
       continue;
     }
@@ -357,7 +355,7 @@ export async function getSalaBySlug(slug: string): Promise<WPSala | null> {
 export async function getSalaSlugs(): Promise<string[]> {
   for (const cptSlug of ["sala", "salas"]) {
     try {
-      const res = await fetch(
+      const res = await wpRead(
         `${WP_URL}/wp-json/wp/v2/${cptSlug}?per_page=100&status=publish&_fields=slug`,
         { next: { revalidate: 3600 } }
       );
@@ -375,7 +373,7 @@ export async function getSalaSlugs(): Promise<string[]> {
 
 export async function getCoaches(): Promise<WPCoach[]> {
   try {
-    const res = await fetch(
+    const res = await wpRead(
       `${WP_URL}/wp-json/wp/v2/coach?per_page=50&status=publish&_embed=1`,
       { next: { revalidate: 3600, tags: ["coaches"] } }
     );
@@ -388,7 +386,7 @@ export async function getCoaches(): Promise<WPCoach[]> {
 
 export async function getCoachBySlug(slug: string): Promise<WPCoach | null> {
   try {
-    const res = await fetch(
+    const res = await wpRead(
       `${WP_URL}/wp-json/wp/v2/coach?slug=${encodeURIComponent(slug)}&_embed=1&status=publish`,
       { next: { revalidate: 3600, tags: [`coach-${slug}`] } }
     );
@@ -402,7 +400,7 @@ export async function getCoachBySlug(slug: string): Promise<WPCoach | null> {
 
 export async function getCoachSlugs(): Promise<string[]> {
   try {
-    const res = await fetch(
+    const res = await wpRead(
       `${WP_URL}/wp-json/wp/v2/coach?per_page=100&status=publish&_fields=slug`,
       { next: { revalidate: 3600 } }
     );
@@ -416,12 +414,23 @@ export async function getCoachSlugs(): Promise<string[]> {
 
 // ─── Media ───────────────────────────────────────────────────────────────────
 
-export async function getMedia(id: number): Promise<WPMedia | null> {
+/** Resuelve varios IDs de media con un solo pedido (antes era uno por ID). */
+export async function getMediaByIds(
+  ids: number[]
+): Promise<Map<number, WPMedia>> {
+  // Ordenados y sin repetir: la misma lista usa siempre la misma entrada de caché
+  const unique = [...new Set(ids)].sort((a, b) => a - b);
+  if (unique.length === 0) return new Map();
+
   try {
-    return await wpFetch<WPMedia>(`/media/${id}`, { next: { revalidate: 86400 } });
+    const media = await wpFetch<WPMedia[]>(
+      `/media?include=${unique.join(",")}&per_page=100&_fields=id,source_url,alt_text,media_details`,
+      { next: { revalidate: 86400 } }
+    );
+    return new Map(media.map((item) => [item.id, item]));
   } catch (err) {
-    console.warn(`[getMedia] Failed to resolve media ID ${id}:`, err);
-    return null;
+    console.warn(`[getMediaByIds] Failed to resolve media IDs ${unique}:`, err);
+    return new Map();
   }
 }
 
