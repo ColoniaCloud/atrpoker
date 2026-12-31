@@ -217,6 +217,8 @@ export interface SalaACF {
   link_de_afiliado?: string;
   // Códigos de afiliado y bonificación
   codigo_de_afiliado?: string;
+  // No viene de WordPress: true si el código se pide por WhatsApp (ver lib/wordpress.ts)
+  solicitar_codigo?: boolean;
   codigo_de_bonificacion?: string;
   // Red de poker
   red?: string;
